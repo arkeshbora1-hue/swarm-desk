@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "swarm-desk",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["server.py", "--start"],
+      "port": 8787
+    }
+  ]
+}

@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Swarm Desk (paper money)</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: dark;
+  --page: #0e1012; --surface: #16191c; --raised: #1f2327; --line: #2b3035; --edge: #4a5259;
+  --ink: #e8eaec; --ink2: #9fa8b0;
+  --accent: #338ced; --accent-fill: #1b64be; --track: #1d3552;
+  --up: #00a888; --down: #eb6263; --up-text: #35c9ab; --down-text: #f28b8b;
+  --buy: #338ced; --sell: #e76624;
+  --warn: #fbb315; --crit: #dc3c3d;
+  --warn-bg: #33280c; --crit-bg: #3b1819;
+  --badge-bg: #e8eaec; --badge-ink: #0e1012;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --page: #f2f3f4; --surface: #ffffff; --raised: #eef0f2; --line: #d9dde0; --edge: #8b949c;
+    --ink: #171a1d; --ink2: #59626a;
+    --accent: #2370cd; --accent-fill: #2370cd; --track: #cce3fd;
+    --up: #00876c; --down: #dc3c3d; --up-text: #006e58; --down-text: #b3262a;
+    --buy: #257de0; --sell: #d9571a;
+    --warn: #9a6500; --crit: #c42f31;
+    --warn-bg: #fff3d6; --crit-bg: #fde7e7;
+    --badge-bg: #171a1d; --badge-ink: #ffffff;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--page); color: var(--ink);
+  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+h1, h2, p { margin: 0; }
+h1 { font-size: 16px; font-weight: 650; }
+h2 { font-size: 13px; font-weight: 600; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.muted { color: var(--ink2); }
+.num { text-align: right; white-space: nowrap; }
+.up { color: var(--up-text); }
+.down { color: var(--down-text); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.btn {
+  min-height: 32px; padding: 4px 12px; border: 1px solid var(--edge); border-radius: 3px;
+  background: var(--surface); font-weight: 550; cursor: pointer; white-space: nowrap;
+}
+.btn:hover { background: var(--raised); }
+.btn.main { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
+.btn.main:hover { filter: brightness(1.12); }
+.btn.danger { border-color: var(--crit); }
+.btn.danger.solid { background: #c42f31; border-color: #c42f31; color: #fff; }
+.btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+
+/* top */
+.head { background: var(--surface); border-bottom: 1px solid var(--line); z-index: 5; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 8px 12px; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.badge {
+  background: var(--badge-bg); color: var(--badge-ink); font-weight: 700; font-size: 12px;
+  padding: 3px 8px; border-radius: 2px; white-space: nowrap;
+}
+.stats { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.stat { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.stat b { font-weight: 600; }
+.mark { width: 10px; height: 10px; flex: none; border: 2px solid var(--ink2); }
+.mark.ok { background: var(--up); border-color: var(--up); border-radius: 50%; }
+.mark.warn { border-color: var(--warn); border-radius: 50%; }
+.mark.bad { border-color: var(--crit); background: var(--crit); }
+.ctl { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.strip {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+  padding: 8px 12px; border-top: 1px solid var(--line);
+}
+.strip p { flex: 1 1 260px; }
+.strip b { font-weight: 650; }
+.strip.crit { background: var(--crit-bg); border-left: 4px solid var(--crit); }
+.strip.warn { background: var(--warn-bg); border-left: 4px solid var(--warn); }
+.strip.ask { justify-content: flex-end; background: var(--raised); }
+.strip.ask p { flex: 0 1 auto; }
+
+/* layout: flush panels split by hairlines */
+main { display: grid; gap: 1px; background: var(--line); border-bottom: 1px solid var(--line);
+  grid-template-columns: minmax(0, 1fr); }
+.panel { background: var(--surface); padding: 10px 12px; min-width: 0; }
+.ph { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 8px; min-height: 26px; }
+.ph .side { margin-left: auto; }
+.kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); }
+.kpi { background: var(--surface); padding: 8px 12px 10px; min-width: 0; }
+.kpi:first-child { grid-column: 1 / -1; }
+.kpi .v { font-size: 20px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.kpi:first-child .v { font-size: 26px; }
+.kpi .l, .kpi .s { color: var(--ink2); font-size: 12px; }
+.meter { height: 6px; background: var(--track); border-radius: 3px; margin: 5px 0 4px; overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 3px; }
+.meter.near i { background: var(--warn); }
+.meter.over i { background: var(--crit); }
+
+@media (min-width: 720px) {
+  .kpis { grid-template-columns: 1.3fr repeat(4, 1fr); }
+  .kpi:first-child { grid-column: auto; }
+}
+@media (min-width: 1100px) {
+  .head { position: sticky; top: 0; }
+  main { grid-template-columns: 372px minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas: "k k k" "sym chart chart" "tic chart chart" "swarm swarm swarm" "eq eq pos" "ord ord log"; }
+  .kpis { grid-area: k; } #pSym { grid-area: sym; } #pChart { grid-area: chart; } #pTicket { grid-area: tic; }
+  #pSwarm { grid-area: swarm; } #pEq { grid-area: eq; } #pPos { grid-area: pos; } #pOrd { grid-area: ord; } #pLog { grid-area: log; }
+}
+@media (min-width: 1100px) and (max-width: 1399px) {
+  main { grid-template-areas: "k k k" "sym chart chart" "tic chart chart" "swarm swarm swarm" "eq pos pos" "ord ord log"; }
+}
+@media (min-width: 1800px) {
+  main { grid-template-columns: 372px minmax(0, 1fr) 560px;
+    grid-template-areas: "k k k" "sym chart pos" "tic chart eq" "swarm swarm swarm" "ord ord log"; }
+}
+@media (max-width: 1099px) { #bOff { position: sticky; top: 0; z-index: 6; } .head { display: contents; } .head > .bar, .head > .strip { border-bottom: 1px solid var(--line); } .bar, .strip.ask { background: var(--surface); } }
+
+/* anything old is visibly not live */
+body[data-link="offline"] .data, body[data-link="offline"] #swarm td { filter: grayscale(1); opacity: .72; }
+body[data-link="offline"] .panel.d h2::after,
+body[data-link="stale"] .panel.px h2::after {
+  content: "Not live"; margin-left: 8px; padding: 1px 6px; font-size: 12px; font-weight: 600;
+  border: 1px solid var(--warn); border-radius: 2px;
+}
+body[data-link="stale"] .kpi:nth-child(-n+3) .l::after { content: ", at old prices"; }
+body[data-link="offline"] .kpi .l::after { content: ", not live"; }
+body:not([data-link="live"]) #keyLine { stroke: var(--ink2); stroke-dasharray: 4 2; }
+body[data-link="stale"] .px .live { color: var(--ink2); }
+
+/* symbols */
+.syms { margin: 0 -12px; }
+.symhead, .sym {
+  display: grid; grid-template-columns: 42px minmax(76px, 1.3fr) minmax(66px, 1fr) minmax(62px, 1fr) minmax(48px, .8fr);
+  gap: 6px; align-items: center; padding: 0 12px; width: 100%;
+}
+.symhead { color: var(--ink2); font-size: 12px; padding-bottom: 4px; }
+.sym {
+  min-height: 42px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left;
+  cursor: pointer; border-left: 3px solid transparent; padding-left: 9px;
+}
+.sym:hover { background: var(--raised); }
+.sym:focus-visible { outline-offset: -2px; }
+.sym[aria-pressed="true"] { border-left-color: var(--accent); background: var(--raised); }
+.sym b { font-weight: 650; }
+.sym small { display: block; font-size: 12px; color: var(--ink2); }
+
+@media (max-width: 359px) { .symhead, .sym { grid-template-columns: 32px 1.3fr 1.1fr 1.2fr .8fr; gap: 4px; font-size: 11px; } }
+
+/* charts */
+#pChart { display: flex; flex-direction: column; }
+.plot { position: relative; height: 320px; }
+#pChart .plot { flex: 1 1 auto; min-height: 340px; }
+.plot canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: crosshair; }
+.plot .msg { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink2); text-align: center; pointer-events: none; }
+#pEq .plot { height: 240px; }
+.tip {
+  position: absolute; top: 0; left: 0; pointer-events: none; background: var(--raised); border: 1px solid var(--edge);
+  border-radius: 3px; padding: 6px 8px; font-size: 12px; min-width: 128px; max-width: 220px; z-index: 2;
+}
+.tip div { display: flex; justify-content: space-between; gap: 12px; }
+.tip span { color: var(--ink2); }
+.tip b { font-weight: 600; }
+.key { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 12px; color: var(--ink2); margin-top: 6px; }
+#keyLine { stroke: var(--accent); }
+.key svg { width: 12px; height: 12px; vertical-align: -2px; margin-right: 4px; }
+.seg { display: inline-flex; border: 1px solid var(--edge); border-radius: 3px; }
+.seg button { border: 0; background: none; padding: 2px 10px; min-height: 26px; cursor: pointer; border-left: 1px solid var(--line); }
+.seg button:first-child { border-left: 0; }
+.seg button:hover { background: var(--raised); }
+.seg button[aria-pressed="true"] { background: var(--accent-fill); color: #fff; font-weight: 600; }
+.btn.small { min-height: 28px; padding: 2px 10px; font-weight: 500; }
+
+/* tables */
+.scroll { overflow: auto; max-height: 360px; margin: 0 -12px; padding: 0 12px; }
+.plot .scroll { position: absolute; inset: 0; max-height: none; background: var(--surface); margin: 0; padding: 0 10px 0 0; }
+table { width: 100%; border-collapse: collapse; }
+th { font-weight: 500; color: var(--ink2); font-size: 12px; text-align: left; padding: 4px 10px 4px 0; white-space: nowrap; }
+thead th { position: sticky; top: 0; background: var(--surface); box-shadow: 0 1px var(--line); }
+th.num { text-align: right; }
+td { padding: 6px 10px 6px 0; border-top: 1px solid var(--line); vertical-align: top; }
+tr > :last-child { padding-right: 0; }
+.empty { color: var(--ink2); padding: 12px 0; }
+td[data-l="Side"] { white-space: nowrap; }
+.tag { font-weight: 600; font-size: 12px; white-space: nowrap; }
+.tag.rej { border: 1px solid var(--down); padding: 0 4px; border-radius: 2px; }
+.sums { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink2); }
+.sums b { color: var(--ink); font-weight: 600; }
+.note { overflow-wrap: anywhere; }
+
+/* swarm */
+#swarm { table-layout: fixed; }
+#swarm th:first-child { width: 190px; }
+#swarm thead th { position: static; }
+#swarm tbody th, #swarm tfoot th { vertical-align: top; padding: 10px 14px 10px 0; border-top: 1px solid var(--line); white-space: normal; color: var(--ink); font-size: 13px; }
+#swarm td { padding: 10px 18px 10px 0; }
+#swarm tfoot th, #swarm tfoot td { border-top: 2px solid var(--edge); }
+#swarm .blurb { color: var(--ink2); font-size: 12px; font-weight: 400; margin-top: 2px; }
+.vtop { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline; }
+.vtop b { white-space: nowrap; font-size: 14px; font-weight: 650; }
+.vtop span { font-size: 12px; color: var(--ink2); white-space: nowrap; }
+.div { position: relative; height: 6px; margin: 4px 0 6px; background: var(--raised); border-radius: 3px; }
+.div::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--edge); }
+.div i { position: absolute; top: 0; bottom: 0; }
+.div i.pos { left: 50%; background: var(--up); border-radius: 0 3px 3px 0; }
+.div i.neg { right: 50%; background: var(--down); border-radius: 3px 0 0 3px; }
+.why { font-size: 12px; color: var(--ink2); overflow-wrap: anywhere; }
+tfoot .why { color: var(--ink); }
+tr.off td { opacity: .6; }
+.sw { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; min-height: 24px; }
+.sw input {
+  appearance: none; width: 32px; height: 18px; margin: 0; flex: none; border: 1px solid var(--edge); border-radius: 9px;
+  background: var(--raised); position: relative; cursor: pointer;
+}
+.sw input::before { content: ""; position: absolute; width: 12px; height: 12px; top: 2px; left: 2px; border-radius: 50%; background: var(--ink2); }
+.sw input:checked { background: var(--accent-fill); border-color: var(--accent-fill); }
+.sw input:checked::before { left: 16px; background: #fff; }
+.sw input:disabled { opacity: .6; }
+.sw em { font-style: normal; font-weight: 500; font-size: 12px; color: var(--ink2); }
+#swarmPick { display: none; }
+@media (max-width: 899px) {
+  #swarmPick { display: inline-flex; }
+  #swarm td:not(.sel), #swarm thead { display: none; }
+  #swarm, #swarm tbody, #swarm tfoot, #swarm tr, #swarm th, #swarm td.sel { display: block; }
+  #swarm tbody th, #swarm tfoot th, #swarm th:first-child { width: auto; padding: 10px 0 4px; }
+  #swarm td.sel { border-top: 0 !important; padding: 0 0 10px; }
+}
+
+/* ticket */
+#ticket { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#ticket .wide { grid-column: 1 / -1; }
+.f label, .f legend { display: block; font-size: 12px; color: var(--ink2); margin-bottom: 3px; padding: 0; }
+.f { border: 0; margin: 0; padding: 0; min-width: 0; }
+.f select, .f input[type=text] { width: 100%; height: 34px; padding: 0 8px; border: 1px solid var(--edge); border-radius: 3px; background: var(--page); }
+.f input[aria-invalid="true"] { border-color: var(--crit); }
+.sides { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--edge); border-radius: 3px; height: 34px; }
+.sides label { margin: 0; position: relative; display: grid; place-items: center; cursor: pointer; font-size: 13px; color: var(--ink); }
+.sides input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.sides label:has(:checked) { background: var(--accent-fill); color: #fff; font-weight: 600; }
+.sides label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; z-index: 1; }
+#ticket .btn { width: 100%; min-height: 36px; }
+#tMsg { min-height: 18px; overflow-wrap: anywhere; }
+
+/* log */
+#log { list-style: none; margin: 0; padding: 0; }
+#log li { display: grid; grid-template-columns: 62px 42px minmax(0, 1fr); gap: 8px; padding: 5px 0; border-top: 1px solid var(--line); }
+#log li:first-child { border-top: 0; }
+#log .lv { font-weight: 600; font-size: 12px; }
+#log span:last-child { overflow-wrap: anywhere; }
+
+#toast {
+  position: fixed; right: 12px; bottom: 12px; z-index: 9; max-width: min(460px, calc(100vw - 24px)); display: flex; gap: 12px; align-items: center;
+  background: var(--raised); border: 1px solid var(--edge); border-left: 4px solid var(--accent); border-radius: 3px; padding: 8px 10px;
+}
+#toast.bad { border-left-color: var(--crit); }
+#toast span { overflow-wrap: anywhere; }
+
+/* wide tables become labelled blocks on phones */
+@media (max-width: 719px) {
+  .stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .stack, .stack tbody { display: block; }
+  .stack tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .stack tr:first-child { border-top: 0; }
+  .stack td { display: block; border: 0; padding: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+  .stack td::before { content: attr(data-l); display: block; font-size: 12px; color: var(--ink2); }
+  .stack td.note { grid-column: 1 / -1; }
+  .ctl { margin-left: 0; width: 100%; }
+  .ctl .btn { flex: 1; min-height: 40px; }
+  .seg button, .btn.small { min-height: 34px; }
+  .strip.ask { justify-content: flex-start; }
+}
+</style>
+</head>
+<body data-link="wait">
+<header class="head">
+  <div class="strip crit" id="bOff" role="alert" hidden><p id="bOffText"></p></div>
+  <div class="bar">
+    <div class="brand"><h1>Swarm Desk</h1><span class="badge">PAPER MONEY</span></div>
+    <div class="stats">
+      <div class="stat"><i class="mark" id="feedMark"></i><b id="feedState">Connecting</b><span class="muted" id="feedAge"></span></div>
+      <div class="stat"><i class="mark" id="runMark"></i><b id="runState">Swarm: unknown</b></div>
+      <div class="stat"><span class="muted">Next decision</span><b id="next">–</b></div>
+    </div>
+    <div class="ctl">
+      <button class="btn main" id="btnRun" type="button" aria-disabled="true">Start</button>
+      <button class="btn danger" id="btnFlat" type="button" aria-expanded="false" aria-controls="ask">Flatten all</button>
+      <button class="btn" id="btnReset" type="button" aria-expanded="false" aria-controls="ask">Reset</button>
+    </div>
+  </div>
+  <div class="strip ask" id="ask" role="group" aria-labelledby="askText" hidden>
+    <p id="askText"></p>
+    <button class="btn danger solid" id="askYes" type="button"></button>
+    <button class="btn" id="askNo" type="button">Cancel</button>
+  </div>
+  <div class="strip crit" id="bHalt" role="alert" hidden>
+    <p><b>Trading halted.</b> <span id="haltWhy"></span> <span class="muted">Resume clears the halt. The swarm stays paused until you press Start.</span></p>
+    <button class="btn" id="btnResume" type="button">Resume</button>
+  </div>
+  <div class="strip warn" id="bFeed" role="alert" hidden><p id="bFeedText"></p></div>
+</header>
+
+<main>
+  <section class="kpis" aria-label="Account figures">
+    <div class="kpi data"><div class="l">Equity</div><div class="v" id="kEq">–</div><div class="s" id="kEqS">&nbsp;</div></div>
+    <div class="kpi data"><div class="l">Total P&amp;L</div><div class="v" id="kPnl">–</div><div class="s" id="kPnlS">&nbsp;</div></div>
+    <div class="kpi data"><div class="l">Today's P&amp;L</div><div class="v" id="kDay">–</div><div class="s" id="kDayS">&nbsp;</div></div>
+    <div class="kpi data"><div class="l">Drawdown</div><div class="v" id="kDd">–</div><div class="meter" id="mDd"><i></i></div><div class="s" id="kDdS">&nbsp;</div></div>
+    <div class="kpi data"><div class="l">Exposure</div><div class="v" id="kEx">–</div><div class="meter" id="mEx"><i></i></div><div class="s" id="kExS">&nbsp;</div></div>
+  </section>
+
+  <section class="panel d px" id="pSym" aria-labelledby="hSym">
+    <div class="ph"><h2 id="hSym">Symbols</h2></div>
+    <div class="syms data">
+      <div class="symhead" aria-hidden="true"><span>Coin</span><span class="num">Mid, USDT</span><span class="num">1h</span><span class="num">Swarm</span><span class="num">Weight</span></div>
+      <div id="syms"></div>
+    </div>
+  </section>
+
+  <section class="panel d px" id="pChart" aria-labelledby="hChart">
+    <div class="ph">
+      <h2 id="hChart">Price</h2><span class="muted" id="chartNote"></span>
+      <div class="side ph" style="margin-bottom:0">
+        <div class="seg" id="ranges" role="group" aria-label="Time range">
+          <button type="button" data-n="60">1h</button><button type="button" data-n="120">2h</button><button type="button" data-n="240">4h</button>
+        </div>
+        <button class="btn small" id="cTable" type="button" aria-pressed="false">Table</button>
+      </div>
+    </div>
+    <div class="plot data" id="cPlot">
+      <canvas id="cCanvas" tabindex="0" role="img" aria-label="Candlestick chart"></canvas>
+      <div class="msg" id="cMsg">Loading bars</div>
+      <div class="tip" id="cTip" hidden></div>
+      <div class="scroll" id="cRows" tabindex="0" role="region" aria-label="Price bars table" hidden></div>
+    </div>
+    <div class="key" aria-label="Chart key">
+      <span><svg viewBox="0 0 12 12"><rect x="3" y="1.5" width="6" height="9" fill="none" stroke="var(--up)" stroke-width="1.5"/></svg>Up bar (hollow)</span>
+      <span><svg viewBox="0 0 12 12"><rect x="3" y="1.5" width="6" height="9" fill="var(--down)"/></svg>Down bar (filled)</span>
+      <span><svg viewBox="0 0 12 12"><path d="M6 1l5 10H1z" fill="var(--buy)"/></svg>Buy fill</span>
+      <span><svg viewBox="0 0 12 12"><path d="M6 11L1 1h10z" fill="var(--sell)"/></svg>Sell fill</span>
+      <span><svg viewBox="0 0 12 12"><path id="keyLine" d="M0 6h12" stroke-width="2"/></svg><span id="keyMid">Live mid</span></span>
+    </div>
+  </section>
+
+  <section class="panel" id="pTicket" aria-labelledby="hTicket">
+    <div class="ph"><h2 id="hTicket">Paper order</h2></div>
+    <form id="ticket" novalidate autocomplete="off">
+      <div class="f"><label for="tSym">Symbol</label><select id="tSym"></select></div>
+      <fieldset class="f"><legend>Side</legend>
+        <div class="sides"><label><input type="radio" name="side" value="BUY" checked>Buy</label><label><input type="radio" name="side" value="SELL">Sell</label></div>
+      </fieldset>
+      <div class="f wide"><label for="tUsd">Amount, USD</label><input id="tUsd" type="text" inputmode="decimal" placeholder="1000" aria-describedby="tEst tMsg"></div>
+      <div class="wide muted" id="tEst">&nbsp;</div>
+      <div class="wide"><button class="btn main" id="tGo" type="submit">Place paper order</button></div>
+      <div class="wide" id="tMsg" role="status"></div>
+    </form>
+  </section>
+
+  <section class="panel d" id="pSwarm" aria-labelledby="hSwarm">
+    <div class="ph"><h2 id="hSwarm">Swarm votes</h2><span class="muted" id="swarmNote"></span><div class="seg side" id="swarmPick" role="group" aria-label="Coin shown"></div></div>
+    <table id="swarm" class="data-t">
+      <thead><tr id="swHead"><th scope="col">Agent</th></tr></thead>
+      <tbody id="swBody"></tbody>
+      <tfoot><tr id="swFoot"><th scope="row">Decision<div class="blurb">Votes weighted by confidence. Scores run from −1 (sell) to +1 (buy).</div></th></tr></tfoot>
+    </table>
+    <div class="empty" id="swEmpty">Waiting for agents</div>
+  </section>
+
+  <section class="panel d px" id="pEq" aria-labelledby="hEq">
+    <div class="ph"><h2 id="hEq">Equity</h2><span class="muted" id="eqNote"></span><button class="btn small side" id="eTable" type="button" aria-pressed="false">Table</button></div>
+    <div class="plot data" id="ePlot">
+      <canvas id="eCanvas" tabindex="0" role="img" aria-label="Equity curve"></canvas>
+      <div class="msg" id="eMsg">Waiting for equity history</div>
+      <div class="tip" id="eTip" hidden></div>
+      <div class="scroll" id="eRows" tabindex="0" role="region" aria-label="Equity table" hidden></div>
+    </div>
+  </section>
+
+  <section class="panel d px" id="pPos" aria-labelledby="hPos">
+    <div class="ph"><h2 id="hPos">Positions</h2></div>
+    <div class="scroll data" tabindex="0" role="region" aria-label="Positions table"><div id="pos"></div></div>
+    <div class="sums data" id="sums"></div>
+  </section>
+
+  <section class="panel d" id="pOrd" aria-labelledby="hOrd">
+    <div class="ph"><h2 id="hOrd">Orders</h2><span class="muted" id="ordNote"></span></div>
+    <div class="scroll data" tabindex="0" role="region" aria-label="Orders table"><div id="ord"></div></div>
+  </section>
+
+  <section class="panel d" id="pLog" aria-labelledby="hLog">
+    <div class="ph"><h2 id="hLog">Activity</h2></div>
+    <div class="scroll data" tabindex="0" role="region" aria-label="Activity log"><ul id="log"></ul><div class="empty" id="logEmpty">Nothing logged yet</div></div>
+  </section>
+</main>
+<div id="toast" hidden><span id="toastText" role="status"></span><button class="btn small" id="toastX" type="button">Dismiss</button></div>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const DASH = "–";
+const ok = v => typeof v === "number" && Number.isFinite(v);
+const arr = v => Array.isArray(v) ? v : [];
+const obj = v => v && typeof v === "object" ? v : {};
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+function put(n, text) { text = String(text); if (n.textContent !== text) n.textContent = text; }
+function cls(n, c) { if (n.className !== c) n.className = c; }
+function attr(n, k, v) { v = String(v); if (n.getAttribute(k) !== v) n.setAttribute(k, v); }
+function show(n, on) { if (n.hidden === on) n.hidden = !on; }
+// Reuses nodes by key, so rows keep focus, hover and scroll position between polls.
+function keyed(parent, items, key, make, update) {
+  const old = parent._map || new Map(), map = new Map();
+  items.forEach((it, i) => { const k = key(it, i); map.set(k, old.get(k) || make(it)); });
+  for (const [k, n] of old) if (map.get(k) !== n) n.remove();
+  parent._map = map;
+  let i = 0;
+  for (const [k, n] of map) {
+    if (parent.children[i] !== n) parent.insertBefore(n, parent.children[i] || null);
+    i++;
+  }
+  items.forEach((it, j) => update(map.get(key(it, j)), it));
+}
+const fmts = new Map();
+function nf(v, d) {
+  if (!fmts.has(d)) fmts.set(d, new Intl.NumberFormat("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }));
+  return fmts.get(d).format(v);
+}
+const signOf = (v, d) => { const r = Number(v.toFixed(d)); return r > 0 ? "+" : r < 0 ? "−" : ""; };
+const usd = (v, d = 2) => ok(v) ? (signOf(v, d) === "−" ? "−" : "") + "$" + nf(Math.abs(v), d) : DASH;
+const usdS = (v, d = 2) => ok(v) ? signOf(v, d) + "$" + nf(Math.abs(v), d) : DASH;
+const pct = (v, d = 1) => ok(v) ? (signOf(v * 100, d) === "−" ? "−" : "") + nf(Math.abs(v * 100), d) + "%" : DASH;
+const pctS = (v, d = 2) => ok(v) ? signOf(v * 100, d) + nf(Math.abs(v * 100), d) + "%" : DASH;
+const score = v => ok(v) ? signOf(v, 2) + nf(Math.abs(v), 2) : DASH;
+const arrow = (v, d) => { const s = ok(v) ? signOf(v, d) : ""; return s === "+" ? "▲ " : s ? "▼ " : ""; };
+const tone = (v, d) => { const s = ok(v) ? signOf(v, d) : ""; return s === "+" ? "up" : s ? "down" : ""; };
+const priceD = v => Math.abs(v) >= 1 ? 2 : 5;
+const price = v => ok(v) ? nf(v, priceD(v)) : DASH;
+const qty = v => ok(v) ? new Intl.NumberFormat("en-US", { maximumSignificantDigits: 6 }).format(v) : DASH;
+const coin = s => String(s ?? "").replace(/USDT$/, "");
+const two = n => String(n).padStart(2, "0");
+function clock(t, sec = true) {
+  if (!ok(t)) return DASH;
+  const d = new Date(t * 1000);
+  return two(d.getHours()) + ":" + two(d.getMinutes()) + (sec ? ":" + two(d.getSeconds()) : "");
+}
+const day = t => new Date(t * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+function stamp(t) { return !ok(t) ? DASH : day(t) === day(srvNow()) ? clock(t) : day(t) + " " + clock(t); }
+function ago(s) {
+  if (!ok(s)) return "";
+  s = Math.max(0, Math.floor(s));
+  return s < 60 ? s + "s" : s < 3600 ? Math.floor(s / 60) + "m " + two(s % 60) + "s" : Math.floor(s / 3600) + "h " + two(Math.floor(s % 3600 / 60)) + "m";
+}
+
+/* ---------- state ---------- */
+const DEFAULT = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT"];
+let S = null;                    // last good /api/state
+let gotPerf = 0, gotWall = 0;    // when it arrived
+let link = "wait";               // wait | live | stale | offline
+let fault = "";                  // why the server is unusable
+let symbols = DEFAULT, sel = DEFAULT[0];
+let candles = null, candlesFor = "", candlesErr = "";
+// Largest of two clocks, so a laptop waking from sleep never shows an old page as fresh.
+const since = () => Math.max(performance.now() - gotPerf, Date.now() - gotWall, 0) / 1000;
+const srvNow = () => S && ok(S.now) ? S.now + since() : Date.now() / 1000;
+
+/* ---------- network ---------- */
+async function getJSON(url, ms) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+  try {
+    const r = await fetch(url, { signal: c.signal, cache: "no-store" });
+    if (!r.ok) throw new Error("http " + r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+let busy = false, again = false, timer = 0;
+async function poll() {
+  if (busy) { again = true; return; }
+  clearTimeout(timer);
+  busy = true;
+  const t0 = performance.now();
+  try {
+    const s = await getJSON("/api/state", 4000);
+    if (!s || typeof s !== "object" || !s.account) throw new Error("bad data");
+    const back = fault || !S;
+    S = s; gotPerf = performance.now(); gotWall = Date.now(); fault = "";
+    try { render(t0); } catch (e) { console.error(e); fault = "The page could not read the server's data."; }
+    if (back) loadCandles();
+  } catch (e) {
+    const m = String(e && e.message);
+    fault = m.startsWith("http ") ? "The server answered with error " + m.slice(5) + "." : m === "bad data" ? "The server sent data this page cannot read."
+      : e.name === "AbortError" ? "The desk server is not answering." : "Cannot reach the desk server.";
+  }
+  busy = false;
+  tick();
+  timer = setTimeout(poll, again ? 0 : Math.max(100, 1000 - (performance.now() - t0)));
+  again = false;
+}
+let candleSeq = 0;
+async function loadCandles() {
+  const want = sel, seq = ++candleSeq;
+  try {
+    const r = await getJSON("/api/candles?symbol=" + encodeURIComponent(want), 8000);
+    if (seq !== candleSeq) return;
+    candles = arr(r.candles).filter(c => Array.isArray(c) && c.slice(0, 5).every(ok));
+    candlesFor = want; candlesErr = "";
+  } catch (e) {
+    if (seq !== candleSeq) return;
+    candlesErr = "Bars could not be loaded.";
+  }
+  drawChart();
+}
+async function post(body) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 10000);
+  try {
+    const r = await fetch("/api/control", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: c.signal });
+    let j = null;
+    try { j = await r.json(); } catch (e) { /* no readable body */ }
+    const good = r.ok && !!j && j.ok === true;
+    return { ok: good, message: (j && j.message) || (good ? "Done." : "The server answered with error " + r.status + ".") };
+  } catch (e) {
+    return { ok: false, message: "No reply from the server. Check orders and positions before you try again." };
+  } finally { clearTimeout(t); poll(); }
+}
+
+/* ---------- messages and controls ---------- */
+let toastT = 0;
+function say(r) {
+  clearTimeout(toastT);
+  cls($("toast"), r.ok ? "" : "bad");
+  show($("toast"), true);
+  put($("toastText"), r.ok ? r.message : "Not done. " + r.message);
+  if (r.ok) toastT = setTimeout(() => show($("toast"), false), 6000);
+}
+$("toastX").onclick = () => show($("toast"), false);
+const pending = new Set();
+async function act(name, body) {
+  if (pending.has(name)) return;
+  pending.add(name); tick();
+  const r = await post(body);
+  pending.delete(name); tick();
+  say(r);
+  return r;
+}
+$("btnRun").onclick = e => {
+  const a = e.currentTarget.dataset.act;
+  if (e.currentTarget.getAttribute("aria-disabled") === "true") {
+    say({ ok: false, message: !S || link === "offline" ? "The server is not connected." : obj(S.account).halted ? "Trading is halted. Press Resume first." : "Still waiting for the last request." });
+    return;
+  }
+  act("run", { action: a });
+};
+$("btnResume").onclick = () => act("resume", { action: "resume" });
+let asking = null;
+function ask(btn, text, yes, action) {
+  if (asking && asking.btn === btn) return closeAsk();
+  if (asking) attr(asking.btn, "aria-expanded", false);
+  asking = { btn, action };
+  put($("askText"), text); put($("askYes"), yes);
+  attr(btn, "aria-expanded", true);
+  show($("ask"), true);
+  $("askNo").focus();
+}
+function closeAsk() {
+  if (!asking) return;
+  const b = asking.btn; asking = null;
+  attr(b, "aria-expanded", false);
+  const had = $("ask").contains(document.activeElement);
+  show($("ask"), false);
+  if (had) b.focus();
+}
+$("btnFlat").onclick = e => ask(e.currentTarget, "Sell every position at the current price and pause the swarm?", "Flatten all", "flatten");
+$("btnReset").onclick = e => ask(e.currentTarget, "Reset the paper account to " + (S && ok(S.account.start_cash) ? usd(S.account.start_cash, 0) : "its starting cash") + "? This clears positions, orders and P&L.", "Reset account", "reset");
+$("askNo").onclick = closeAsk;
+$("askYes").onclick = () => { const a = asking && asking.action; closeAsk(); if (a) act(a, { action: a }); };
+$("ask").addEventListener("keydown", e => { if (e.key === "Escape") closeAsk(); });
+
+/* ---------- fast clock: ages, countdown, connection ---------- */
+function tick() {
+  const feed = obj(S && S.feed), age = ok(feed.last_update) ? srvNow() - feed.last_update : null;
+  const was = link;
+  const silent = S && since() > 5;
+  link = fault || silent ? "offline" : !S ? "wait" : feed.connected === true && age !== null && age <= 6 ? "live" : "stale";
+  attr(document.body, "data-link", link);
+
+  put($("feedState"), { wait: "Connecting", live: "Live", stale: age === null ? "No prices yet" : "Stale", offline: "Disconnected" }[link]);
+  put($("feedAge"), age === null ? "" : "last price " + ago(age) + " ago");
+  cls($("feedMark"), "mark " + { wait: "", live: "ok", stale: "warn", offline: "bad" }[link]);
+
+  show($("bOff"), link === "offline");
+  if (link === "offline") put($("bOffText"), (fault || "The desk server is not answering.") + " Nothing on this page is live. " +
+    (S ? "Showing data from " + clock(S.now) + "." : "No data received yet.") + " Retrying.");
+  show($("bFeed"), link === "stale");
+  if (link === "stale") put($("bFeedText"), (age === null ? "No prices received yet." : "Prices are stale. Last one arrived at " + clock(feed.last_update) + ".") +
+    " Trading waits for fresh prices." + (feed.error ? " Feed error: " + feed.error : ""));
+
+  const a = obj(S && S.account), run = $("btnRun");
+  const running = !!(S && S.running), halted = !!a.halted, known = S && link !== "offline";
+  put($("runState"), !S ? "Swarm: unknown" : !known ? "Swarm: was " + (halted ? "halted" : running ? "running" : "paused") : halted ? "Halted" : running ? "Running" : "Paused");
+  cls($("runMark"), "mark " + (!known ? "" : halted ? "bad" : running ? "ok" : "warn"));
+  const left = S && ok(S.next_decision_s) ? S.next_decision_s - since() : null;
+  put($("next"), !known ? DASH : halted ? "halted" : link !== "live" ? "waiting for prices" : left === null ? DASH : left <= 0 ? "now" : Math.ceil(left) + "s");
+  put(run, pending.has("run") ? "Sending" : running ? "Pause" : "Start");
+  run.dataset.act = running ? "pause" : "start";
+  attr(run, "aria-disabled", !known || pending.has("run") || (halted && !running));
+  show($("bHalt"), halted);
+  put($("haltWhy"), a.halt_reason || "No reason given.");
+  put($("btnResume"), pending.has("resume") ? "Sending" : "Resume");
+
+  const last = S && S.last_decision_ts;
+  put($("swarmNote"), !S ? "" : ok(last) ? "Decided " + clock(last) + ", " + ago(srvNow() - last) + " ago" + (halted ? ". Halted, no buying." : running ? "" : ". Paused, so not traded.") : "No decision yet");
+  const m = S && obj(obj(S.quotes)[sel]).mid;
+  const title = link === "offline" ? "Disconnected, Swarm Desk (paper)" : link === "live" && ok(m) ? coin(sel) + " " + price(m) + ", Swarm Desk (paper)" : "Swarm Desk (paper money)";
+  if (document.title !== title) document.title = title;
+  if (was !== link) { drawChart(); drawEquity(); estimate(); }
+}
+
+/* ---------- panels ---------- */
+function render(pollStart) {
+  const a = obj(S.account), lim = obj(a.limits), q = obj(S.quotes), dec = obj(S.decisions);
+  const seen = [...DEFAULT.filter(s => s in q || !Object.keys(q).length), ...Object.keys(q).filter(s => !DEFAULT.includes(s))];
+  symbols = seen.length ? seen : DEFAULT;
+  if (!symbols.includes(sel)) pick(symbols[0]);
+
+  // figures
+  put($("kEq"), usd(a.equity));
+  put($("kEqS"), "Cash " + usd(a.cash));
+  signed($("kPnl"), a.pnl, 2, usdS); put($("kPnlS"), pctS(a.pnl_pct) + " since start");
+  signed($("kDay"), a.day_pnl_pct, 4, pctS); put($("kDayS"), ok(lim.max_daily_loss_pct) ? "Halts at " + pct(-Math.abs(lim.max_daily_loss_pct)) : "");
+  const dd = ok(a.drawdown_pct) ? Math.abs(a.drawdown_pct) : null;
+  put($("kDd"), pct(dd, 2)); meter($("mDd"), $("kDdS"), dd, lim.max_drawdown_pct, "Halts at ", true);
+  put($("kEx"), pct(a.gross_pct)); meter($("mEx"), $("kExS"), a.gross_pct, lim.max_gross_pct, "Limit ", false);
+
+  const weight = {};
+  for (const p of arr(a.positions)) weight[p.symbol] = p.weight;
+  symbolRows(q, dec, weight);
+  swarm(dec, weight, pollStart);
+  positions(a); orders(a); logs();
+  fillSelect(); estimate();
+  drawChart(); drawEquity();
+}
+function signed(n, v, d, f) { put(n, arrow(v, d) + f(v)); cls(n, "v " + tone(v, d)); }
+function meter(m, note, v, max, word, risk) {
+  const r = ok(v) && ok(max) && max > 0 ? v / max : null;
+  m.firstChild.style.width = r === null ? "0" : Math.min(100, Math.max(0, r * 100)) + "%";
+  cls(m, "meter" + (risk && r >= 1 ? " over" : risk && r >= .7 ? " near" : ""));
+  put(note, ok(max) ? word + pct(max) + (r === null ? "" : r >= 1 ? ", at limit" : risk && r >= .7 ? ", close to limit" : "") : "");
+}
+function symbolRows(q, dec, weight) {
+  keyed($("syms"), symbols, s => s, s => {
+    const b = el("button", "sym"); b.type = "button";
+    b.append(el("b", "", coin(s)), el("span", "num live"), el("span", "num"), el("span", "num"), el("span", "num"));
+    b.onclick = () => pick(s);
+    return b;
+  }, (b, s) => {
+    const x = obj(q[s]), d = obj(dec[s]), c = b.children, old = ok(x.ts) && S.now - x.ts > 10;
+    attr(b, "aria-pressed", s === sel);
+    put(c[1], price(x.mid) + (old ? " (old)" : ""));
+    put(c[2], arrow(x.change_1h, 4) + pctS(x.change_1h)); cls(c[2], "num " + tone(x.change_1h, 4));
+    put(c[3], ok(d.score) ? score(d.score) + " " + (d.action || "") : DASH);
+    put(c[4], pct(ok(weight[s]) ? weight[s] : 0));
+    attr(b, "aria-label", `${coin(s)}, mid ${price(x.mid)}${old || link === "stale" ? " not live" : ""}, 1 hour ${pctS(x.change_1h)}, swarm ${score(d.score)} ${d.action || ""}, weight ${pct(weight[s] || 0)}`);
+  });
+}
+function pick(s) {
+  if (s === sel) return;
+  sel = s; candles = null; candlesErr = ""; hoverT = null;
+  $("tSym").value = s;
+  if (S) { const w = {}; for (const p of arr(S.account.positions)) w[p.symbol] = p.weight; symbolRows(obj(S.quotes), obj(S.decisions), w); markSel(); }
+  estimate(); drawChart(); loadCandles(); restartBars();
+}
+let barTimer = 0;
+function restartBars() { clearInterval(barTimer); barTimer = setInterval(loadCandles, 15000); }
+
+const agentLock = new Map();   // name -> time its last change finished; older polls must not undo it
+function voteCell() {
+  const td = el("td"), top = el("div", "vtop"), bar = el("div", "div");
+  top.append(el("b"), el("span")); bar.append(el("i"));
+  td.append(top, bar, el("div", "why"));
+  return td;
+}
+function setBar(bar, v) {
+  const i = bar.firstChild, x = ok(v) ? Math.max(-1, Math.min(1, v)) : 0;
+  cls(i, x < 0 ? "neg" : "pos"); i.style.width = Math.abs(x) * 50 + "%";
+}
+function swarm(dec, weight, pollStart) {
+  const agents = arr(S.agents);
+  show($("swEmpty"), !agents.length); show($("swarm"), agents.length > 0);
+  const cols = symbols.map(s => ({ s }));
+  const cells = (tr, make, upd) => {
+    // first child is the row header
+    const map = tr._cells || (tr._cells = new Map());
+    for (const [s, n] of map) if (!symbols.includes(s)) { n.remove(); map.delete(s); }
+    cols.forEach(({ s }, i) => {
+      let n = map.get(s);
+      if (!n) { n = make(s); n.dataset.s = s; map.set(s, n); }
+      if (tr.children[i + 1] !== n) tr.insertBefore(n, tr.children[i + 1] || null);
+      upd(n, s);
+    });
+  };
+  cells($("swHead"), s => { const h = el("th", "", coin(s)); h.scope = "col"; return h; }, () => {});
+  keyed($("swBody"), agents, a => a.name, a => {
+    const tr = el("tr"), th = el("th"), lab = el("label", "sw"), box = el("input");
+    th.scope = "row"; box.type = "checkbox"; box.setAttribute("role", "switch");
+    lab.append(box, el("span", "", String(a.name).replace(/([a-z])([A-Z])/g, (m, x, y) => x + " " + y.toLowerCase())), el("em"));
+    th.append(lab, el("div", "blurb"));
+    tr.append(th); tr._box = box; tr._on = lab.lastChild; tr._blurb = th.lastChild;
+    box.onchange = async () => {
+      const want = box.checked, id = "agent:" + a.name;
+      if (pending.has(id)) { box.checked = !want; return; }
+      put(tr._on, "Sending");
+      pending.add(id);
+      const r = await post({ action: "agent", name: a.name, enabled: want });
+      pending.delete(id); agentLock.set(a.name, performance.now());
+      if (!r.ok) box.checked = !want;
+      put(tr._on, box.checked ? "On" : "Off");
+      say(r);
+    };
+    return tr;
+  }, (tr, a) => {
+    if (!pending.has("agent:" + a.name) && pollStart >= (agentLock.get(a.name) || 0)) {
+      if (tr._box.checked !== !!a.enabled) tr._box.checked = !!a.enabled;
+      put(tr._on, a.enabled ? "On" : "Off");
+    }
+    put(tr._blurb, a.blurb || "");
+    cls(tr, a.enabled ? "" : "off");
+    cells(tr, voteCell, (td, s) => {
+      const v = arr(obj(dec[s]).votes).find(x => x && x.agent === a.name), [top, bar, why] = td.children;
+      put(top.children[0], v ? score(v.score) : DASH);
+      put(top.children[1], v && ok(v.confidence) ? pct(v.confidence, 0) + " confidence" : "");
+      setBar(bar, v && v.score);
+      put(why, v ? (a.enabled ? "" : "Off. Last vote: ") + (v.why || "No reason given") : !a.enabled ? "Off, no vote" : "No vote yet");
+    });
+  });
+  cells($("swFoot"), voteCell, (td, s) => {
+    const d = dec[s], [top, bar, why] = td.children;
+    put(top.children[0], d ? (d.action || "") + " " + score(d.score) : DASH);
+    put(top.children[1], d ? "weight " + pct(weight[s] || 0) + ", target " + pct(d.target_weight) : "");
+    setBar(bar, d && d.score);
+    put(why, d ? (d.why || "No reason given") : "No decision yet");
+  });
+  keyed($("swarmPick"), symbols, s => s, s => { const b = el("button", "", coin(s)); b.type = "button"; b.onclick = () => pick(s); return b; }, () => {});
+  markSel();
+}
+function markSel() {
+  document.querySelectorAll("#swarm td").forEach(td => td.classList.toggle("sel", td.dataset.s === sel));
+  for (const [s, b] of $("swarmPick")._map || []) attr(b, "aria-pressed", s === sel);
+}
+
+/* tables: columns = [label, class, update(cell, row)] */
+function table(host, cols, rows, key, emptyText, stack) {
+  if (!host._t) {
+    const t = el("table", stack ? "stack" : ""), hr = el("tr"), head = el("thead"), body = el("tbody");
+    t.setAttribute("role", "table"); hr.setAttribute("role", "row"); head.setAttribute("role", "rowgroup"); body.setAttribute("role", "rowgroup");
+    for (const [l, c] of cols) { const h = el("th", c === "num" ? "num" : "", l); h.scope = "col"; h.setAttribute("role", "columnheader"); hr.append(h); }
+    head.append(hr); t.append(head, body);
+    host._e = el("div", "empty", emptyText);
+    host.append(t, host._e); host._t = t; host._b = body;
+  }
+  show(host._t, rows.length > 0); show(host._e, !rows.length);
+  keyed(host._b, rows, key, () => {
+    const tr = el("tr"); tr.setAttribute("role", "row");
+    for (const [l, c] of cols) { const td = el("td", c); td.dataset.l = l; td.setAttribute("role", "cell"); tr.append(td); }
+    return tr;
+  }, (tr, r) => cols.forEach((c, i) => c[2](tr.children[i], r)));
+}
+const pnlCell = (td, v) => { put(td, ok(v) ? arrow(v, 2) + usdS(v) : DASH); cls(td, "num " + tone(v, 2)); };
+const POS = [
+  ["Coin", "", (td, p) => put(td, coin(p.symbol))],
+  ["Quantity", "num", (td, p) => put(td, qty(p.qty))],
+  ["Average", "num", (td, p) => put(td, price(p.avg))],
+  ["Mark", "num", (td, p) => put(td, price(p.mark))],
+  ["Value", "num", (td, p) => put(td, usd(p.value))],
+  ["P&L", "num", (td, p) => { pnlCell(td, p.pnl); if (ok(p.pnl_pct)) put(td, td.textContent + " (" + pctS(p.pnl_pct) + ")"); }],
+  ["Weight", "num", (td, p) => put(td, pct(p.weight))],
+];
+function positions(a) {
+  table($("pos"), POS, arr(a.positions), p => p.symbol, "No open positions", true);
+  keyed($("sums"), [["Cash", usd(a.cash)], ["Realized", usdS(a.realized)], ["Unrealized", usdS(a.unrealized)], ["Fees paid", usd(a.fees)]], x => x[0],
+    x => { const s = el("span", "", x[0] + " "); s.append(el("b")); return s; }, (s, x) => put(s.lastChild, x[1]));
+}
+const ORD = [
+  ["Time", "", (td, o) => put(td, stamp(o.ts))],
+  ["Coin", "", (td, o) => put(td, coin(o.symbol))],
+  ["Side", "", (td, o) => put(td, o.side === "BUY" ? "▲ Buy" : o.side === "SELL" ? "▼ Sell" : o.side || DASH)],
+  ["USD", "num", (td, o) => put(td, usd(o.usd))],
+  ["Price", "num", (td, o) => put(td, o.price > 0 ? price(o.price) : DASH)],
+  ["Fee", "num", (td, o) => put(td, usd(o.fee))],
+  ["P&L", "num", (td, o) => pnlCell(td, o.pnl)],
+  ["Status", "", (td, o) => {
+    if (!td.firstElementChild) td.append(el("span"));
+    const rej = o.status === "REJECTED"; put(td.firstElementChild, rej ? "Rejected" : o.status === "FILLED" ? "Filled" : o.status || DASH);
+    cls(td.firstElementChild, "tag" + (rej ? " rej" : ""));
+  }],
+  ["Reason", "note", (td, o) => put(td, o.status === "REJECTED" ? (o.note || "No cause given") + (o.reason ? " (" + o.reason + ")" : "") : [o.reason, o.note].filter(Boolean).join(". ") || DASH)],
+];
+function orders(a) {
+  const rows = arr(a.orders), rej = rows.filter(o => o.status === "REJECTED").length;
+  table($("ord"), ORD, rows, (o, i) => o.id ?? "i" + i, "No orders yet", true);
+  put($("ordNote"), rows.length ? rows.length + (rows.length >= 100 ? " latest" : "") + (rej ? ", " + rej + " rejected" : "") : "");
+}
+function logs() {
+  const rows = arr(S.log), n = new Map(), keys = new Map();
+  for (let i = rows.length - 1; i >= 0; i--) {   // count repeats from the oldest so keys stay put
+    const k = rows[i].ts + "|" + rows[i].text, c = (n.get(k) || 0) + 1;
+    n.set(k, c); keys.set(rows[i], k + "#" + c);
+  }
+  show($("logEmpty"), !rows.length);
+  keyed($("log"), rows, r => keys.get(r), () => { const li = el("li"); li.append(el("span", "muted"), el("span", "lv"), el("span")); return li; }, (li, r) => {
+    const c = li.children;
+    put(c[0], clock(r.ts)); c[0].title = ok(r.ts) ? day(r.ts) : "";
+    put(c[1], { info: "Info", trade: "Trade", warn: "Warn" }[r.level] || r.level || ""); cls(c[1], "lv" + (r.level === "info" ? " muted" : r.level === "warn" ? " down" : ""));
+    put(c[2], r.text ?? "");
+  });
+}
+
+/* ---------- ticket ---------- */
+function fillSelect() {
+  const sl = $("tSym"), k = symbols.join();
+  if (sl._k === k) return;
+  const keep = sl.value; sl._k = k;
+  sl.replaceChildren(...symbols.map(s => { const o = el("option", "", coin(s)); o.value = s; return o; }));
+  sl.value = symbols.includes(keep) ? keep : sel;
+}
+const side = () => document.querySelector("input[name=side]:checked").value;
+function amount() {
+  const t = $("tUsd").value.replace(/[$,\s]/g, "");
+  return /^(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : NaN;
+}
+function estimate() {
+  const s = $("tSym").value || sel, sd = side(), a = obj(S && S.account), lim = obj(a.limits);
+  const x = obj(S && obj(S.quotes)[s]), px = sd === "BUY" ? x.ask : x.bid, v = amount();
+  const held = arr(a.positions).find(p => p.symbol === s);
+  let t = sd === "SELL" ? (held ? "You hold " + usd(held.value) + " of " + coin(s) + "." : "You hold no " + coin(s) + ".") : "Cash " + usd(a.cash) + ".";
+  if (link !== "live") t += " No live price.";
+  else if (v > 0 && ok(px) && px > 0) t += " About " + qty(v / px) + " " + coin(s) + " at " + price(px) + (ok(lim.fee_bps) ? ", fee " + usd(v * lim.fee_bps / 1e4) : "") + ".";
+  else if (ok(lim.min_order_usd)) t += " Smallest order " + usd(lim.min_order_usd, 0) + ".";
+  put($("tEst"), t);
+  put($("tGo"), pending.has("order") ? "Sending" : (sd === "BUY" ? "Buy " : "Sell ") + coin(s) + " (paper)");
+}
+$("ticket").addEventListener("input", () => { if ($("tUsd").getAttribute("aria-invalid")) { $("tUsd").removeAttribute("aria-invalid"); put($("tMsg"), ""); } estimate(); });
+$("ticket").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (pending.has("order")) return;
+  const v = amount(), m = $("tMsg");
+  if (!(v > 0)) { $("tUsd").setAttribute("aria-invalid", "true"); cls(m, "wide down"); put(m, "Enter an amount above zero, such as 1000."); $("tUsd").focus(); return; }
+  pending.add("order"); attr($("tGo"), "aria-disabled", true); put(m, ""); estimate();
+  const r = await post({ action: "order", symbol: $("tSym").value, side: side(), usd: v });
+  pending.delete("order"); attr($("tGo"), "aria-disabled", false); estimate();
+  cls(m, "wide" + (r.ok ? "" : " down")); put(m, r.ok ? r.message : "Not filled. " + r.message);
+});
+
+/* ---------- charts ---------- */
+let C = {};   // resolved colours for canvas
+function colours() {
+  const s = getComputedStyle(document.documentElement);
+  for (const k of ["surface", "raised", "line", "edge", "ink", "ink2", "accent", "accent-fill", "up", "down", "buy", "sell"]) C[k] = s.getPropertyValue("--" + k).trim();
+}
+const FONT = '12px system-ui, -apple-system, "Segoe UI", sans-serif';
+function canvas(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, w = r.width, h = r.height;
+  if (!w || !h) return null;
+  const W = Math.round(w * dpr), H = Math.round(h * dpr);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const g = cv.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, w, h);
+  g.font = FONT; g.lineWidth = 1; g.setLineDash([]);
+  if ("fontVariantNumeric" in g) g.fontVariantNumeric = "tabular-nums";
+  return { g, w, h, snap: v => (Math.round(v * dpr) + .5) / dpr, px: 1 / dpr };
+}
+function ticks(lo, hi, n) {
+  const raw = (hi - lo) / Math.max(1, n), p = 10 ** Math.floor(Math.log10(raw)), f = raw / p;
+  const st = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p, out = [];
+  for (let i = Math.ceil(lo / st); i * st <= hi; i++) out.push(i * st);
+  return { out, d: Math.min(6, Math.max(0, -Math.floor(Math.log10(st) + 1e-9) + (f > 2 && f <= 2.5 ? 1 : 0))) };
+}
+function timeTicks(t0, t1, w) {
+  const st = [5, 15, 30, 60, 300, 600, 900, 1800, 3600, 7200, 14400, 43200, 86400, 172800, 604800].find(s => (t1 - t0) / s * 74 <= w) || 2592000;
+  const off = new Date(t0 * 1000).getTimezoneOffset() * 60, out = [];
+  for (let t = Math.ceil((t0 - off) / st) * st + off; t <= t1; t += st) out.push([t, (t - off) % 86400 === 0 ? day(t) : clock(t, st < 60)]);
+  return out;
+}
+function grid(k, box, lo, hi, y, x, t0, t1, fmtV, taken = []) {
+  const { g, snap } = k, tk = ticks(lo, hi, box.h / 52);
+  g.strokeStyle = C.line; g.fillStyle = C.ink2; g.textBaseline = "middle"; g.textAlign = "left";
+  g.beginPath();
+  for (const v of tk.out) { const p = snap(y(v)); g.moveTo(0, p); g.lineTo(box.w, p); }
+  g.stroke();
+  for (const v of tk.out) if (!taken.some(q => Math.abs(y(q) - y(v)) < 16)) g.fillText(fmtV(v, tk.d), box.w + 6, y(v));
+  g.textBaseline = "alphabetic"; g.textAlign = "center";
+  for (const [t, l] of timeTicks(t0, t1, box.w)) { const p = x(t), m = g.measureText(l).width / 2; if (p - m >= 0 && p + m <= box.w) g.fillText(l, p, box.top + box.h + 17); }
+}
+function tag(k, box, yy, text, bg, ink) {
+  const { g, w } = k;
+  yy = Math.min(box.top + box.h - 9, Math.max(9, yy));
+  g.fillStyle = bg; g.fillRect(box.w + 1, yy - 9, w - box.w - 1, 18);
+  g.fillStyle = ink; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(text, box.w + 6, yy + .5);
+}
+function tip(node, rows, x, plotW) {
+  show(node, true);
+  keyed(node, rows, (r, i) => i, () => { const d = el("div"); d.append(el("span"), el("b")); return d; }, (d, r) => { put(d.children[0], r[0]); put(d.children[1], r[1]); });
+  const w = node.offsetWidth, left = x + 14 + w <= plotW ? x + 14 : Math.max(0, x - 14 - w);
+  node.style.transform = `translate(${Math.round(left)}px, 6px)`;
+}
+
+/* candles */
+let span = window.innerWidth < 720 ? 60 : 120, hoverT = null, view = null, tableC = false;
+function drawChart() {
+  put($("hChart"), coin(sel) + "/USDT, 1-minute bars");
+  for (const b of $("ranges").children) attr(b, "aria-pressed", Number(b.dataset.n) === span);
+  const has = candles && candlesFor === sel, all = has ? candles : [];
+  const msg = !has ? candlesErr || (link === "offline" ? "No bars loaded" : "Loading bars") : !all.length ? "No closed bars yet" : "";
+  put($("cMsg"), msg); show($("cMsg"), !!msg);
+  const lastBar = all.length ? all[all.length - 1][0] : null, late = lastBar !== null && srvNow() - lastBar > 180;
+  put($("chartNote"), candlesErr && all.length ? candlesErr + " Bars end " + clock(lastBar, false) : late ? "Bars end " + clock(lastBar, false) : "");
+  put($("keyMid"), link === "live" ? "Live mid" : "Last known mid (not live)");
+  if (tableC) return barTable(all);
+  const k = canvas($("cCanvas"));
+  view = null;
+  if (!k || !all.length) { if (hoverT === null || !all.length) show($("cTip"), false); return; }
+  const { g, w, h, snap, px } = k, minute = Math.floor(srvNow() / 60) * 60;
+  const end = minute - lastBar > span * 30 ? lastBar + 60 : Math.max(lastBar + 60, minute);   // one free slot for the open minute
+  const bars = all.filter(c => c[0] > end - span * 60), t0 = bars[0][0];
+  const mid = obj(obj(S && S.quotes)[sel]).mid;
+  const fills = arr(S && S.account.orders).filter(o => o.symbol === sel && o.status === "FILLED" && ok(o.ts) && ok(o.price) && o.ts >= t0 && o.ts < end + 60);
+  let lo = Infinity, hi = -Infinity;
+  for (const c of bars) { lo = Math.min(lo, c[3]); hi = Math.max(hi, c[2]); }
+  for (const v of [mid, ...fills.map(o => o.price)]) if (ok(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  const pad = (hi - lo) * .09 || Math.abs(hi) * .0005 || 1; lo -= pad; hi += pad;
+  const axis = Math.ceil(Math.max(g.measureText(price(hi)).width, g.measureText(price(lo)).width)) + 12;
+  const box = { w: w - axis, h: h - 24, top: 0 }, slots = (end - t0) / 60 + 1.5, sw = box.w / slots;
+  const x = t => ((t - t0) / 60 + .5) * sw, y = v => box.top + (hi - v) / (hi - lo) * box.h;
+  grid(k, box, lo, hi, y, t => x(t), t0, end, (v, d) => nf(v, d), [mid, hoverT !== null && (bars.find(c => c[0] === hoverT) || [])[4]].filter(ok));
+  const bw = Math.max(1, Math.min(13, Math.floor(sw * .72)));
+  for (const c of bars) {
+    const [t, o, hh, l, cl] = c, up = cl >= o, cx = snap(x(t)), left = snap(x(t) - bw / 2), top = snap(y(Math.max(o, cl))), bot = Math.max(top + px, snap(y(Math.min(o, cl))));
+    g.strokeStyle = g.fillStyle = up ? C.up : C.down;
+    g.beginPath(); g.moveTo(cx, y(hh)); g.lineTo(cx, y(l)); g.stroke();
+    if (bw < 2) continue;
+    if (up && bw >= 3) { g.fillStyle = C.surface; g.fillRect(left, top, bw - 1, bot - top); g.strokeRect(left, top, bw - 1, bot - top); }
+    else g.fillRect(left - px / 2, top - px / 2, bw, bot - top + px);
+  }
+  if (ok(mid)) {
+    const live = link === "live", p = snap(y(mid));
+    g.strokeStyle = live ? C.accent : C.ink2; g.lineWidth = 1.5; if (!live) g.setLineDash([6, 4]);
+    g.beginPath(); g.moveTo(0, p); g.lineTo(box.w, p); g.stroke(); g.setLineDash([]); g.lineWidth = 1;
+    tag(k, box, y(mid), price(mid), live ? C["accent-fill"] : C.edge, live ? "#fff" : C.ink);
+  }
+  const byT = new Map(bars.map(c => [c[0], c])), stackN = new Map();
+  for (const o of [...fills].reverse()) {
+    const buy = o.side === "BUY", t = Math.floor(o.ts / 60) * 60, c = byT.get(t), key = t + o.side, n = stackN.get(key) || 0;
+    stackN.set(key, n + 1);
+    const dir = buy ? 1 : -1, tipY = Math.max(2, Math.min(box.h - 2, y(c ? (buy ? c[3] : c[2]) : o.price) + dir * (5 + n * 11))), cx = x(t);
+    g.beginPath(); g.moveTo(cx, tipY); g.lineTo(cx - 5.5, tipY + dir * 10); g.lineTo(cx + 5.5, tipY + dir * 10); g.closePath();
+    g.lineWidth = 4; g.lineJoin = "round"; g.strokeStyle = C.surface; g.stroke(); g.fillStyle = buy ? C.buy : C.sell; g.fill(); g.lineWidth = 1;
+  }
+  view = { bars, x, w: box.w, sw, t0 };
+  const c = hoverT !== null && byT.get(hoverT);
+  if (c) {
+    const p = snap(x(c[0])), q = snap(y(c[4]));
+    g.strokeStyle = C.ink2; g.beginPath(); g.moveTo(p, 0); g.lineTo(p, box.h); g.moveTo(0, q); g.lineTo(box.w, q); g.stroke();
+    tag(k, box, y(c[4]), price(c[4]), C.raised, C.ink);
+    const ch = c[1] ? c[4] / c[1] - 1 : null;
+    const rows = [[day(c[0]), clock(c[0], false)], ["Open", price(c[1])], ["High", price(c[2])], ["Low", price(c[3])], ["Close", price(c[4])], ["Change", arrow(ch, 4) + pctS(ch)], ["Volume", ok(c[5]) ? qty(c[5]) : DASH]];
+    for (const o of fills) if (Math.floor(o.ts / 60) * 60 === c[0]) rows.push([o.side === "BUY" ? "▲ Bought" : "▼ Sold", usd(o.usd, 0) + " at " + price(o.price)]);
+    tip($("cTip"), rows, x(c[0]), box.w);
+  } else show($("cTip"), false);
+  attr($("cCanvas"), "aria-label", `${coin(sel)} candlestick chart, ${bars.length} bars from ${clock(t0, false)} to ${clock(bars[bars.length - 1][0], false)}, last close ${price(bars[bars.length - 1][4])}. Use left and right arrow keys to read bars.`);
+}
+const barCol = (l, i) => [l, "num", (td, c) => put(td, i === 5 ? qty(c[5]) : price(c[i]))];
+const BARS = [["Time", "", (td, c) => put(td, stamp(c[0]).slice(0, -3))], barCol("Open", 1), barCol("High", 2), barCol("Low", 3), barCol("Close", 4), barCol("Volume", 5)];
+function barTable(all) { table($("cRows"), BARS, all.slice(-span).reverse(), c => c[0], "No bars", false); }
+
+/* equity */
+let hoverE = null, viewE = null, tableE = false;
+function drawEquity() {
+  const pts = arr(S && obj(S.account).equity_curve).filter(p => Array.isArray(p) && ok(p[0]) && ok(p[1]));
+  const start = obj(S && S.account).start_cash;
+  put($("eqNote"), pts.length > 1 ? "Since " + stamp(pts[0][0]) : "");
+  put($("eMsg"), "Waiting for equity history"); show($("eMsg"), pts.length < 2);
+  if (tableE) return table($("eRows"), [["Time", "", (td, p) => put(td, stamp(p[0]))], ["Equity", "num", (td, p) => put(td, usd(p[1]))], ["Since start", "num", (td, p) => pnlCell(td, ok(start) ? p[1] - start : null)]], pts.slice(-200).reverse(), (p, i) => p[0] + ":" + i, "No equity history", false);
+  const k = canvas($("eCanvas")); viewE = null;
+  if (!k || pts.length < 2) { show($("eTip"), false); return; }
+  const { g, w, h, snap } = k, t0 = pts[0][0], t1 = Math.max(pts[pts.length - 1][0], t0 + 1);
+  let lo = ok(start) ? start : Infinity, hi = ok(start) ? start : -Infinity;
+  for (const p of pts) { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); }
+  const pad = Math.max((hi - lo) * .12, Math.abs(hi) * .0002, .01); lo -= pad; hi += pad;
+  const lab = (v, d) => "$" + nf(v, d), axis = Math.ceil(g.measureText(usd(hi, 0)).width) + 14;
+  const box = { w: w - axis, h: h - 24, top: 0 }, x = t => 2 + (t - t0) / (t1 - t0) * (box.w - 10), y = v => (hi - v) / (hi - lo) * box.h;
+  grid(k, box, lo, hi, y, x, t0, t1, (v, d) => lab(v, Math.min(d, hi - lo < 10 ? 2 : 0)));
+  if (ok(start)) {
+    const p = snap(y(start)); g.strokeStyle = C.ink2; g.lineWidth = 1.5; g.setLineDash([6, 4]);
+    g.beginPath(); g.moveTo(0, p); g.lineTo(box.w, p); g.stroke(); g.setLineDash([]);
+    g.fillStyle = C.ink2; g.textAlign = "left"; g.textBaseline = "alphabetic";
+    const below = pts[0][1] > start; g.textBaseline = below ? "top" : "alphabetic";
+    g.fillText("Start " + usd(start, 0), 4, below ? p + 5 : p - 5);
+  }
+  g.strokeStyle = C.accent; g.lineWidth = 2; g.lineJoin = g.lineCap = "round";
+  g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(x(p[0]), y(p[1])) : g.moveTo(x(p[0]), y(p[1]))); g.stroke();
+  const dot = p => { g.beginPath(); g.arc(x(p[0]), y(p[1]), 4, 0, 7); g.lineWidth = 4; g.strokeStyle = C.surface; g.stroke(); g.fillStyle = C.accent; g.fill(); };
+  dot(pts[pts.length - 1]);
+  viewE = { pts, x, w: box.w };
+  if (hoverE !== null) {
+    const p = pts.reduce((a, b) => Math.abs(b[0] - hoverE) < Math.abs(a[0] - hoverE) ? b : a), cx = snap(x(p[0]));
+    g.strokeStyle = C.ink2; g.lineWidth = 1; g.beginPath(); g.moveTo(cx, 0); g.lineTo(cx, box.h); g.stroke(); dot(p);
+    tip($("eTip"), [[day(p[0]), clock(p[0])], ["Equity", usd(p[1])], ["Since start", ok(start) ? usdS(p[1] - start) : DASH]], x(p[0]), box.w);
+  } else show($("eTip"), false);
+  attr($("eCanvas"), "aria-label", `Equity curve, now ${usd(pts[pts.length - 1][1])}, low ${usd(Math.min(...pts.map(p => p[1])))}, high ${usd(Math.max(...pts.map(p => p[1])))}. Use left and right arrow keys to read values.`);
+}
+
+/* pointer, touch and keyboard reading for both charts */
+function reader(cv, list, get, set, redraw, xs) {
+  const near = e => {
+    const v = list(); if (!v) return;
+    const mx = e.clientX - cv.getBoundingClientRect().left;
+    let best = null, d = Infinity;
+    for (const r of v) { const q = Math.abs(xs(r) - mx); if (q < d) { d = q; best = r[0]; } }
+    if (get() !== best) { set(best); redraw(); }
+  };
+  cv.addEventListener("pointermove", near);
+  cv.addEventListener("pointerdown", near);
+  cv.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") { set(null); redraw(); } });
+  cv.addEventListener("blur", () => { set(null); redraw(); });
+  cv.addEventListener("keydown", e => {
+    const v = list(); if (!v || !v.length) return;
+    if (e.key === "Escape") { set(null); redraw(); return; }
+    const step = { ArrowLeft: -1, ArrowRight: 1, PageUp: -10, PageDown: 10, Home: -1e9, End: 1e9 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    let i = v.findIndex(r => r[0] === get()); if (i < 0) i = v.length - (step < 0 ? 0 : 1);
+    set(v[Math.max(0, Math.min(v.length - 1, i + step))][0]); redraw();
+  });
+}
+reader($("cCanvas"), () => view && view.bars, () => hoverT, v => hoverT = v, drawChart, r => view.x(r[0]));
+reader($("eCanvas"), () => viewE && viewE.pts, () => hoverE, v => hoverE = v, drawEquity, r => viewE.x(r[0]));
+$("ranges").onclick = e => { const b = e.target.closest("button"); if (b) { span = Number(b.dataset.n); drawChart(); } };
+$("cTable").onclick = e => { tableC = !tableC; attr(e.currentTarget, "aria-pressed", tableC); show($("cRows"), tableC); show($("cCanvas"), !tableC); show($("cTip"), false); drawChart(); };
+$("eTable").onclick = e => { tableE = !tableE; attr(e.currentTarget, "aria-pressed", tableE); show($("eRows"), tableE); show($("eCanvas"), !tableE); show($("eTip"), false); drawEquity(); };
+
+/* ---------- start ---------- */
+colours(); fillSelect();
+new ResizeObserver(() => { drawChart(); drawEquity(); }).observe($("cPlot"));
+new ResizeObserver(drawEquity).observe($("ePlot"));
+window.addEventListener("resize", () => { drawChart(); drawEquity(); });
+matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { colours(); drawChart(); drawEquity(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { tick(); poll(); } });
+symbolRows({}, {}, {});
+setInterval(tick, 250);
+poll(); loadCandles(); restartBars();
+</script>
+</body>
+</html>
