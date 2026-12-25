@@ -9,163 +9,176 @@
 <style>
 :root {
   color-scheme: dark;
-  --page: #0e1012; --surface: #16191c; --raised: #1f2327; --line: #2b3035; --edge: #4a5259;
-  --ink: #e8eaec; --ink2: #9fa8b0;
+  --page: #0b0f14; --surface: #131920; --raised: #1c242d; --line: #27313c; --edge: #4b5866;
+  --ink: #e9edf1; --ink2: #9dabb8;
   --accent: #338ced; --accent-fill: #1b64be; --track: #1d3552;
   --up: #00a888; --down: #eb6263; --up-text: #35c9ab; --down-text: #f28b8b;
-  --buy: #338ced; --sell: #e76624;
-  --warn: #fbb315; --crit: #dc3c3d;
+  --buy: #338ced; --sell: #e76624; --sell-fill: #b04710;
+  --warn: #fbb315; --crit: #dc3c3d; --crit-fill: #c42f31;
   --warn-bg: #33280c; --crit-bg: #3b1819;
-  --badge-bg: #e8eaec; --badge-ink: #0e1012;
+  --badge-bg: #e9edf1; --badge-ink: #0b0f14;
 }
 @media (prefers-color-scheme: light) {
   :root {
     color-scheme: light;
-    --page: #f2f3f4; --surface: #ffffff; --raised: #eef0f2; --line: #d9dde0; --edge: #8b949c;
-    --ink: #171a1d; --ink2: #59626a;
+    --page: #e9edf1; --surface: #ffffff; --raised: #eef2f5; --line: #d8dfe5; --edge: #84919d;
+    --ink: #131a21; --ink2: #536170;
     --accent: #2370cd; --accent-fill: #2370cd; --track: #cce3fd;
     --up: #00876c; --down: #dc3c3d; --up-text: #006e58; --down-text: #b3262a;
     --buy: #257de0; --sell: #d9571a;
     --warn: #9a6500; --crit: #c42f31;
     --warn-bg: #fff3d6; --crit-bg: #fde7e7;
-    --badge-bg: #171a1d; --badge-ink: #ffffff;
+    --badge-bg: #131a21; --badge-ink: #ffffff;
   }
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
-  margin: 0; background: var(--page); color: var(--ink);
-  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  margin: 0; min-height: 100dvh; display: flex; flex-direction: column; background: var(--page); color: var(--ink);
+  font: 14px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
   font-variant-numeric: tabular-nums;
 }
-h1, h2, p { margin: 0; }
-h1 { font-size: 16px; font-weight: 650; }
-h2 { font-size: 13px; font-weight: 600; }
+h1, h2, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1 { font-size: 17px; font-weight: 680; }
+h2 { font-size: 15px; font-weight: 640; }
 button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .muted { color: var(--ink2); }
 .num { text-align: right; white-space: nowrap; }
 .up { color: var(--up-text); }
 .down { color: var(--down-text); }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .btn {
-  min-height: 32px; padding: 4px 12px; border: 1px solid var(--edge); border-radius: 3px;
-  background: var(--surface); font-weight: 550; cursor: pointer; white-space: nowrap;
+  min-height: 34px; padding: 4px 14px; border: 1px solid var(--edge); border-radius: 6px;
+  background: transparent; font-weight: 580; cursor: pointer; white-space: nowrap;
 }
 .btn:hover { background: var(--raised); }
 .btn.main { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
+.btn.main.sell { background: var(--sell-fill); border-color: var(--sell-fill); }
 .btn.main:hover { filter: brightness(1.12); }
-.btn.danger { border-color: var(--crit); }
-.btn.danger.solid { background: #c42f31; border-color: #c42f31; color: #fff; }
+.btn.danger.solid { background: var(--crit-fill); border-color: var(--crit-fill); color: #fff; }
+.btn.small { min-height: 28px; padding: 2px 10px; font-weight: 500; font-size: 13px; }
 .btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
 
-/* top */
-.head { background: var(--surface); border-bottom: 1px solid var(--line); z-index: 5; }
-.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 8px 12px; }
+/* top bar */
+.head { background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding: 8px 16px; }
 .brand { display: flex; align-items: center; gap: 10px; }
-.badge {
-  background: var(--badge-bg); color: var(--badge-ink); font-weight: 700; font-size: 12px;
-  padding: 3px 8px; border-radius: 2px; white-space: nowrap;
-}
+.badge { background: var(--badge-bg); color: var(--badge-ink); font-weight: 700; font-size: 12px; padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
 .stats { display: flex; flex-wrap: wrap; gap: 4px 20px; }
-.stat { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-.stat b { font-weight: 600; }
+.stat { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.stat b { font-weight: 620; }
 .mark { width: 10px; height: 10px; flex: none; border: 2px solid var(--ink2); }
 .mark.ok { background: var(--up); border-color: var(--up); border-radius: 50%; }
 .mark.warn { border-color: var(--warn); border-radius: 50%; }
 .mark.bad { border-color: var(--crit); background: var(--crit); }
 .ctl { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
-.strip {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
-  padding: 8px 12px; border-top: 1px solid var(--line);
-}
+.strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 8px 16px; border-top: 1px solid var(--line); }
 .strip p { flex: 1 1 260px; }
-.strip b { font-weight: 650; }
-.strip.crit { background: var(--crit-bg); border-left: 4px solid var(--crit); }
-.strip.warn { background: var(--warn-bg); border-left: 4px solid var(--warn); }
+.strip.crit { background: var(--crit-bg); }
+.strip.warn { background: var(--warn-bg); }
 .strip.ask { justify-content: flex-end; background: var(--raised); }
 .strip.ask p { flex: 0 1 auto; }
 
-/* layout: flush panels split by hairlines */
-main { display: grid; gap: 1px; background: var(--line); border-bottom: 1px solid var(--line);
-  grid-template-columns: minmax(0, 1fr); }
-.panel { background: var(--surface); padding: 10px 12px; min-width: 0; }
-.ph { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 8px; min-height: 26px; }
+/* layout: phone first, then two columns, then one fixed screen */
+main { display: grid; gap: 8px; padding: 8px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "k" "sym" "chart" "swarm" "tic" "dock"; }
+.col { display: contents; }
+.panel { background: var(--surface); border-radius: 8px; padding: 12px 14px; min-width: 0; }
+.kpis { grid-area: k; } #pSym { grid-area: sym; } #pChart { grid-area: chart; } #pSwarm { grid-area: swarm; } #pTicket { grid-area: tic; } #pDock { grid-area: dock; }
+.ph { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 10px; }
 .ph .side { margin-left: auto; }
-.kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); }
-.kpi { background: var(--surface); padding: 8px 12px 10px; min-width: 0; }
-.kpi:first-child { grid-column: 1 / -1; }
-.kpi .v { font-size: 20px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
-.kpi:first-child .v { font-size: 26px; }
+
+.kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--surface); border-radius: 8px; padding: 4px 0; }
+.kpi { padding: 7px 14px; min-width: 0; }
 .kpi .l, .kpi .s { color: var(--ink2); font-size: 12px; }
-.meter { height: 6px; background: var(--track); border-radius: 3px; margin: 5px 0 4px; overflow: hidden; }
+.kpi .v { font-size: 18px; font-weight: 620; line-height: 1.3; overflow-wrap: anywhere; }
+.kpi:first-child { grid-column: 1 / -1; }
+.kpi:first-child .v { font-size: 26px; line-height: 1.2; }
+.meter { height: 5px; background: var(--track); border-radius: 3px; margin: 4px 0 3px; overflow: hidden; }
 .meter i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 3px; }
 .meter.near i { background: var(--warn); }
 .meter.over i { background: var(--crit); }
 
-@media (min-width: 720px) {
-  .kpis { grid-template-columns: 1.3fr repeat(4, 1fr); }
-  .kpi:first-child { grid-column: auto; }
-}
-@media (min-width: 1100px) {
-  .head { position: sticky; top: 0; }
-  main { grid-template-columns: 372px minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr);
-    grid-template-areas: "k k k" "sym chart chart" "tic chart chart" "swarm swarm swarm" "eq eq pos" "ord ord log"; }
-  .kpis { grid-area: k; } #pSym { grid-area: sym; } #pChart { grid-area: chart; } #pTicket { grid-area: tic; }
-  #pSwarm { grid-area: swarm; } #pEq { grid-area: eq; } #pPos { grid-area: pos; } #pOrd { grid-area: ord; } #pLog { grid-area: log; }
-}
-@media (min-width: 1100px) and (max-width: 1399px) {
-  main { grid-template-areas: "k k k" "sym chart chart" "tic chart chart" "swarm swarm swarm" "eq pos pos" "ord ord log"; }
-}
-@media (min-width: 1800px) {
-  main { grid-template-columns: 372px minmax(0, 1fr) 560px;
-    grid-template-areas: "k k k" "sym chart pos" "tic chart eq" "swarm swarm swarm" "ord ord log"; }
-}
-@media (max-width: 1099px) { #bOff { position: sticky; top: 0; z-index: 6; } .head { display: contents; } .head > .bar, .head > .strip { border-bottom: 1px solid var(--line); } .bar, .strip.ask { background: var(--surface); } }
-
 /* anything old is visibly not live */
-body[data-link="offline"] .data, body[data-link="offline"] #swarm td { filter: grayscale(1); opacity: .72; }
-body[data-link="offline"] .panel.d h2::after,
-body[data-link="stale"] .panel.px h2::after {
-  content: "Not live"; margin-left: 8px; padding: 1px 6px; font-size: 12px; font-weight: 600;
-  border: 1px solid var(--warn); border-radius: 2px;
+body[data-link="offline"] .data, body[data-link="offline"] #board .lane { filter: grayscale(1); opacity: .72; }
+body[data-link="offline"] .panel.d .ph::after, body[data-link="stale"] .panel.px .ph::after {
+  content: "Not live"; padding: 1px 7px; font-size: 12px; font-weight: 600; border: 1px solid var(--warn); border-radius: 4px;
 }
 body[data-link="stale"] .kpi:nth-child(-n+3) .l::after { content: ", at old prices"; }
 body[data-link="offline"] .kpi .l::after { content: ", not live"; }
 body:not([data-link="live"]) #keyLine { stroke: var(--ink2); stroke-dasharray: 4 2; }
 body[data-link="stale"] .px .live { color: var(--ink2); }
 
-/* symbols */
-.syms { margin: 0 -12px; }
-.symhead, .sym {
-  display: grid; grid-template-columns: 42px minmax(76px, 1.3fr) minmax(66px, 1fr) minmax(62px, 1fr) minmax(48px, .8fr);
-  gap: 6px; align-items: center; padding: 0 12px; width: 100%;
-}
-.symhead { color: var(--ink2); font-size: 12px; padding-bottom: 4px; }
+/* coins */
+#pSym { padding: 6px; }
+#pSym .ph { margin: 6px 8px; }
+#syms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
 .sym {
-  min-height: 42px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left;
-  cursor: pointer; border-left: 3px solid transparent; padding-left: 9px;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "n k p" "h k c" "b b b"; gap: 1px 8px; align-items: center;
+  width: 100%; padding: 8px; border: 0; border-radius: 6px; background: none; text-align: left; cursor: pointer;
 }
 .sym:hover { background: var(--raised); }
-.sym:focus-visible { outline-offset: -2px; }
-.sym[aria-pressed="true"] { border-left-color: var(--accent); background: var(--raised); }
-.sym b { font-weight: 650; }
-.sym small { display: block; font-size: 12px; color: var(--ink2); }
+.sym[aria-pressed="true"] { background: var(--raised); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.sym .n { grid-area: n; font-size: 15px; font-weight: 660; }
+.sym .h { grid-area: h; font-size: 12px; color: var(--ink2); white-space: nowrap; }
+.sym .p { grid-area: p; font-weight: 600; }
+.sym .c { grid-area: c; font-size: 12px; }
+.sym .k { grid-area: k; height: 28px; width: 100%; display: none; }
+.sym .k path { fill: none; stroke: var(--ink2); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.sym .b { grid-area: b; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 12px; color: var(--ink2); }
 
-@media (max-width: 359px) { .symhead, .sym { grid-template-columns: 32px 1.3fr 1.1fr 1.2fr .8fr; gap: 4px; font-size: 11px; } }
+/* the vote lane: one scale, -1 sell to +1 buy, used everywhere a score is shown */
+.lane { position: relative; height: 18px; background: var(--raised); border-radius: 4px; }
+.sym .lane { height: 8px; border-radius: 3px; }
+.sym[aria-pressed="true"] .lane, .sym:hover .lane { background: var(--line); }
+.lane i { position: absolute; top: 50%; height: 100%; transform: translateY(-50%); min-height: 2px; transition: width .25s, height .25s; }
+.lane i.pos { left: 50%; background: var(--up); border-radius: 0 3px 3px 0; }
+.lane i.neg { right: 50%; background: var(--down); border-radius: 3px 0 0 3px; }
+.lane u { position: absolute; top: -3px; bottom: -3px; width: 0; border-left: 1px solid var(--edge); left: 50%; }
+.lane u.buy { border-left: 1px dashed var(--ink2); left: var(--entry, 62.5%); }
+.sym .lane u { top: -2px; bottom: -2px; }
 
-/* charts */
+/* the vote board */
+.call { font-size: 22px; font-weight: 660; line-height: 1.2; }
+.callwhy { color: var(--ink2); font-size: 13px; margin: 4px 0 14px; overflow-wrap: anywhere; }
+.vrow { display: grid; grid-template-columns: 148px minmax(0, 1fr) 44px; gap: 2px 12px; align-items: center; }
+.vrow > .num { font-weight: 640; }
+.axis { font-size: 12px; color: var(--ink2); margin-bottom: 4px; }
+.axis div { position: relative; height: 34px; }
+.axis div span { position: absolute; bottom: 0; white-space: nowrap; }
+.axis div span:nth-child(1) { left: 0; } .axis div span:nth-child(2) { right: 0; }
+.axis div span:nth-child(3) { bottom: 16px; left: var(--entry, 62.5%); transform: translateX(-50%); color: var(--ink); }
+#board li { padding: 9px 0; border-top: 1px solid var(--line); }
+#board .why { grid-column: 1 / -1; font-size: 12px; color: var(--ink2); overflow-wrap: anywhere; }
+#board li.off .lane i, #board li.off .num { opacity: .4; }
+.total { padding: 11px 0 9px; border-top: 2px solid var(--edge); }
+.total b { font-weight: 660; }
+.hint { font-size: 12px; color: var(--ink2); }
+.sw { display: flex; align-items: center; gap: 9px; cursor: pointer; font-weight: 600; min-height: 26px; }
+.sw input {
+  appearance: none; width: 32px; height: 18px; margin: 0; flex: none; border: 1px solid var(--edge); border-radius: 9px;
+  background: var(--raised); position: relative; cursor: pointer;
+}
+.sw input::before { content: ""; position: absolute; width: 12px; height: 12px; top: 2px; left: 2px; border-radius: 50%; background: var(--ink2); transition: left .12s; }
+.sw input:checked { background: var(--accent-fill); border-color: var(--accent-fill); }
+.sw input:checked::before { left: 16px; background: #fff; }
+
+/* coin heading and chart */
 #pChart { display: flex; flex-direction: column; }
-.plot { position: relative; height: 320px; }
-#pChart .plot { flex: 1 1 auto; min-height: 340px; }
+.coinhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin-bottom: 8px; }
+.coinhead h2 { font-size: 17px; }
+.big { font-size: 28px; font-weight: 640; line-height: 1.1; letter-spacing: -.01em; }
+.coinhead .side { margin-left: auto; display: flex; gap: 8px; align-self: center; }
+#cHold { flex-basis: 100%; font-size: 13px; color: var(--ink2); }
+.plot { position: relative; height: 300px; }
+#pChart .plot { flex: 1 1 auto; min-height: 280px; }
 .plot canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: crosshair; }
 .plot .msg { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink2); text-align: center; pointer-events: none; }
-#pEq .plot { height: 240px; }
 .tip {
   position: absolute; top: 0; left: 0; pointer-events: none; background: var(--raised); border: 1px solid var(--edge);
-  border-radius: 3px; padding: 6px 8px; font-size: 12px; min-width: 128px; max-width: 220px; z-index: 2;
+  border-radius: 6px; padding: 7px 9px; font-size: 12px; min-width: 132px; max-width: 220px; z-index: 2;
 }
 .tip div { display: flex; justify-content: space-between; gap: 12px; }
 .tip span { color: var(--ink2); }
@@ -173,96 +186,114 @@ body[data-link="stale"] .px .live { color: var(--ink2); }
 .key { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 12px; color: var(--ink2); margin-top: 6px; }
 #keyLine { stroke: var(--accent); }
 .key svg { width: 12px; height: 12px; vertical-align: -2px; margin-right: 4px; }
-.seg { display: inline-flex; border: 1px solid var(--edge); border-radius: 3px; }
-.seg button { border: 0; background: none; padding: 2px 10px; min-height: 26px; cursor: pointer; border-left: 1px solid var(--line); }
-.seg button:first-child { border-left: 0; }
+.seg { display: inline-flex; border: 1px solid var(--edge); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; background: none; padding: 2px 11px; min-height: 26px; cursor: pointer; font-size: 13px; }
 .seg button:hover { background: var(--raised); }
+.seg button:focus-visible { outline-offset: -2px; }
 .seg button[aria-pressed="true"] { background: var(--accent-fill); color: #fff; font-weight: 600; }
-.btn.small { min-height: 28px; padding: 2px 10px; font-weight: 500; }
-
-/* tables */
-.scroll { overflow: auto; max-height: 360px; margin: 0 -12px; padding: 0 12px; }
-.plot .scroll { position: absolute; inset: 0; max-height: none; background: var(--surface); margin: 0; padding: 0 10px 0 0; }
-table { width: 100%; border-collapse: collapse; }
-th { font-weight: 500; color: var(--ink2); font-size: 12px; text-align: left; padding: 4px 10px 4px 0; white-space: nowrap; }
-thead th { position: sticky; top: 0; background: var(--surface); box-shadow: 0 1px var(--line); }
-th.num { text-align: right; }
-td { padding: 6px 10px 6px 0; border-top: 1px solid var(--line); vertical-align: top; }
-tr > :last-child { padding-right: 0; }
-.empty { color: var(--ink2); padding: 12px 0; }
-td[data-l="Side"] { white-space: nowrap; }
-.tag { font-weight: 600; font-size: 12px; white-space: nowrap; }
-.tag.rej { border: 1px solid var(--down); padding: 0 4px; border-radius: 2px; }
-.sums { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink2); }
-.sums b { color: var(--ink); font-weight: 600; }
-.note { overflow-wrap: anywhere; }
-
-/* swarm */
-#swarm { table-layout: fixed; }
-#swarm th:first-child { width: 190px; }
-#swarm thead th { position: static; }
-#swarm tbody th, #swarm tfoot th { vertical-align: top; padding: 10px 14px 10px 0; border-top: 1px solid var(--line); white-space: normal; color: var(--ink); font-size: 13px; }
-#swarm td { padding: 10px 18px 10px 0; }
-#swarm tfoot th, #swarm tfoot td { border-top: 2px solid var(--edge); }
-#swarm .blurb { color: var(--ink2); font-size: 12px; font-weight: 400; margin-top: 2px; }
-.vtop { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline; }
-.vtop b { white-space: nowrap; font-size: 14px; font-weight: 650; }
-.vtop span { font-size: 12px; color: var(--ink2); white-space: nowrap; }
-.div { position: relative; height: 6px; margin: 4px 0 6px; background: var(--raised); border-radius: 3px; }
-.div::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--edge); }
-.div i { position: absolute; top: 0; bottom: 0; }
-.div i.pos { left: 50%; background: var(--up); border-radius: 0 3px 3px 0; }
-.div i.neg { right: 50%; background: var(--down); border-radius: 3px 0 0 3px; }
-.why { font-size: 12px; color: var(--ink2); overflow-wrap: anywhere; }
-tfoot .why { color: var(--ink); }
-tr.off td { opacity: .6; }
-.sw { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; min-height: 24px; }
-.sw input {
-  appearance: none; width: 32px; height: 18px; margin: 0; flex: none; border: 1px solid var(--edge); border-radius: 9px;
-  background: var(--raised); position: relative; cursor: pointer;
-}
-.sw input::before { content: ""; position: absolute; width: 12px; height: 12px; top: 2px; left: 2px; border-radius: 50%; background: var(--ink2); }
-.sw input:checked { background: var(--accent-fill); border-color: var(--accent-fill); }
-.sw input:checked::before { left: 16px; background: #fff; }
-.sw input:disabled { opacity: .6; }
-.sw em { font-style: normal; font-weight: 500; font-size: 12px; color: var(--ink2); }
-#swarmPick { display: none; }
-@media (max-width: 899px) {
-  #swarmPick { display: inline-flex; }
-  #swarm td:not(.sel), #swarm thead { display: none; }
-  #swarm, #swarm tbody, #swarm tfoot, #swarm tr, #swarm th, #swarm td.sel { display: block; }
-  #swarm tbody th, #swarm tfoot th, #swarm th:first-child { width: auto; padding: 10px 0 4px; }
-  #swarm td.sel { border-top: 0 !important; padding: 0 0 10px; }
-}
 
 /* ticket */
-#ticket { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-#ticket .wide { grid-column: 1 / -1; }
-.f label, .f legend { display: block; font-size: 12px; color: var(--ink2); margin-bottom: 3px; padding: 0; }
+#ticket { display: grid; gap: 10px; }
 .f { border: 0; margin: 0; padding: 0; min-width: 0; }
-.f select, .f input[type=text] { width: 100%; height: 34px; padding: 0 8px; border: 1px solid var(--edge); border-radius: 3px; background: var(--page); }
+.f label, .f legend { display: block; font-size: 12px; color: var(--ink2); margin-bottom: 3px; padding: 0; }
+.f select, .f input[type=text] { width: 100%; height: 36px; padding: 0 10px; border: 1px solid var(--edge); border-radius: 6px; background: var(--page); }
+.f input[type=text] { font-size: 16px; font-weight: 600; }
+.f input::placeholder { font-weight: 400; color: var(--ink2); }
 .f input[aria-invalid="true"] { border-color: var(--crit); }
-.sides { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--edge); border-radius: 3px; height: 34px; }
-.sides label { margin: 0; position: relative; display: grid; place-items: center; cursor: pointer; font-size: 13px; color: var(--ink); }
+.sides { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--edge); border-radius: 6px; height: 36px; overflow: hidden; }
+.sides label { margin: 0; position: relative; display: grid; place-items: center; cursor: pointer; font-size: 14px; color: var(--ink); }
 .sides input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.sides label:has(:checked) { background: var(--accent-fill); color: #fff; font-weight: 600; }
-.sides label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; z-index: 1; }
-#ticket .btn { width: 100%; min-height: 36px; }
-#tMsg { min-height: 18px; overflow-wrap: anywhere; }
+.sides label:has(:checked) { background: var(--accent-fill); color: #fff; font-weight: 640; }
+.sides label:has([value=SELL]:checked) { background: var(--sell-fill); }
+.sides label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: -3px; }
+.quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+.quick .btn { padding: 2px 4px; }
+#ticket .main { width: 100%; min-height: 40px; }
+#tEst { font-size: 13px; }
+#tMsg:empty { display: none; }
+#tMsg { overflow-wrap: anywhere; }
 
-/* log */
-#log { list-style: none; margin: 0; padding: 0; }
-#log li { display: grid; grid-template-columns: 62px 42px minmax(0, 1fr); gap: 8px; padding: 5px 0; border-top: 1px solid var(--line); }
+/* dock */
+#pDock { padding: 0; display: flex; flex-direction: column; }
+.tabs { display: flex; gap: 2px; margin: 0; padding: 0 8px; border-bottom: 1px solid var(--line); flex-wrap: nowrap; overflow-x: auto; }
+.tabs button { border: 0; background: none; padding: 10px 10px 8px; min-height: 40px; cursor: pointer; color: var(--ink2); font-weight: 560; white-space: nowrap; border-bottom: 2px solid transparent; }
+.tabs button:hover { color: var(--ink); }
+.tabs button:focus-visible { outline-offset: -3px; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.pane { overflow: auto; padding: 4px 14px 12px; max-height: 420px; min-height: 0; }
+#paneEq { overflow: hidden; padding-top: 10px; display: flex; flex-direction: column; }
+#paneEq .ph { margin-bottom: 4px; }
+#ePlot { height: 230px; flex: 1 1 auto; }
+.plot .scroll { position: absolute; inset: 0; overflow: auto; background: var(--surface); padding-right: 10px; }
+table { width: 100%; border-collapse: collapse; }
+th { font-weight: 500; color: var(--ink2); font-size: 12px; text-align: left; padding: 6px 12px 6px 0; white-space: nowrap; }
+thead th { position: sticky; top: -4px; background: var(--surface); box-shadow: 0 1px var(--line); z-index: 1; }
+.plot thead th { top: 0; }
+th.num { text-align: right; }
+td { padding: 7px 10px 7px 0; border-top: 1px solid var(--line); vertical-align: top; }
+tr > :last-child { padding-right: 0; }
+td[data-l="Side"], td[data-l="Time"] { white-space: nowrap; }
+td.note { font-size: 13px; color: var(--ink2); overflow-wrap: anywhere; min-width: 180px; }
+td.note.down { color: var(--down-text); }
+.empty { color: var(--ink2); padding: 14px 0; }
+.sums { display: flex; flex-wrap: wrap; gap: 2px 20px; padding: 9px 0 0; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink2); }
+.sums b { color: var(--ink); font-weight: 600; }
+#swarm { min-width: 620px; }
+#swarm th small { display: block; font-size: 12px; font-weight: 400; color: var(--ink2); }
+#swarm tbody th { color: var(--ink); font-size: 14px; border-top: 1px solid var(--line); vertical-align: middle; }
+#swarm td { vertical-align: middle; width: 21%; }
+#swarm .cell { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 8px; align-items: center; }
+#swarm .lane { height: 12px; }
+#log li { display: grid; grid-template-columns: 66px 44px minmax(0, 1fr); gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
 #log li:first-child { border-top: 0; }
-#log .lv { font-weight: 600; font-size: 12px; }
+#log .lv { font-weight: 600; font-size: 13px; }
 #log span:last-child { overflow-wrap: anywhere; }
 
 #toast {
-  position: fixed; right: 12px; bottom: 12px; z-index: 9; max-width: min(460px, calc(100vw - 24px)); display: flex; gap: 12px; align-items: center;
-  background: var(--raised); border: 1px solid var(--edge); border-left: 4px solid var(--accent); border-radius: 3px; padding: 8px 10px;
+  position: fixed; right: 16px; bottom: 16px; z-index: 9; max-width: min(460px, calc(100vw - 32px)); display: flex; gap: 12px; align-items: center;
+  background: var(--raised); border: 1px solid var(--edge); border-radius: 8px; padding: 10px 12px; box-shadow: 0 6px 20px rgb(0 0 0 / .3);
 }
-#toast.bad { border-left-color: var(--crit); }
+#toast.bad { border-color: var(--crit); }
 #toast span { overflow-wrap: anywhere; }
+
+@media (min-width: 640px) {
+  .kpis { grid-template-columns: 1.3fr repeat(4, 1fr); }
+  .kpi:first-child { grid-column: auto; }
+  .kpi + .kpi { border-left: 1px solid var(--line); }
+}
+@media (min-width: 760px) {
+  main { grid-template-columns: minmax(0, 1fr) minmax(0, 300px); grid-template-areas: "k k" "sym sym" "chart chart" "swarm tic" "dock dock"; }
+  #syms { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #pTicket { align-self: start; }
+}
+@media (min-width: 1100px) {
+  main { flex: 1 0 auto; grid-template-columns: 276px minmax(0, 1fr) 344px; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: none; }
+  #pChart, #pDock, #pSym, #pTicket { grid-area: auto; }
+  .kpis { grid-area: 1 / 1 / 2 / 4; }
+  .col { display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0; }
+  .col.left { grid-area: 2 / 1; } .left + .col { grid-area: 2 / 2; } #pSwarm { grid-area: 2 / 3; }
+  #syms { grid-template-columns: minmax(0, 1fr); }
+  .sym .k { display: block; }
+  #pTicket { align-self: auto; }
+  #pChart { flex: 1 1 auto; }
+  .bar { padding: 7px 16px; }
+  .vrow { grid-template-columns: minmax(0, 1fr) 48px; gap: 5px 12px; }
+  .vrow .lane { grid-row: 2; grid-column: 1 / -1; }
+  .axis > span { display: none; } .axis > div { grid-column: 1 / -1; }
+}
+@media (min-width: 1100px) and (min-height: 700px) {   /* everything on one screen; panels scroll inside */
+  body { height: 100dvh; }
+  main { flex: 1 1 0; min-height: 0; }
+  .col.left { overflow: auto; }
+  #pTicket { flex: 1 0 auto; }
+  #pSwarm { overflow: auto; }
+  #pChart { min-height: 0; }
+  #pChart .plot { min-height: 120px; }
+  #pDock { flex: 0 0 clamp(200px, 31vh, 340px); min-height: 0; }
+  .pane { flex: 1 1 0; max-height: none; }
+  #ePlot { height: auto; }
+}
+@media (min-width: 1700px) { main { grid-template-columns: 300px minmax(0, 1fr) 420px; } }
 
 /* wide tables become labelled blocks on phones */
 @media (max-width: 719px) {
@@ -274,10 +305,12 @@ tr.off td { opacity: .6; }
   .stack td::before { content: attr(data-l); display: block; font-size: 12px; color: var(--ink2); }
   .stack td.note { grid-column: 1 / -1; }
   .ctl { margin-left: 0; width: 100%; }
-  .ctl .btn { flex: 1; min-height: 40px; }
-  .seg button, .btn.small { min-height: 34px; }
+  .ctl .btn { flex: 1; }
+  .btn, .seg button { min-height: 40px; }
   .strip.ask { justify-content: flex-start; }
+  .vrow { grid-template-columns: 132px minmax(0, 1fr) 42px; gap: 2px 8px; }
 }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body data-link="wait">
@@ -292,7 +325,7 @@ tr.off td { opacity: .6; }
     </div>
     <div class="ctl">
       <button class="btn main" id="btnRun" type="button" aria-disabled="true">Start</button>
-      <button class="btn danger" id="btnFlat" type="button" aria-expanded="false" aria-controls="ask">Flatten all</button>
+      <button class="btn" id="btnFlat" type="button" aria-expanded="false" aria-controls="ask">Sell all</button>
       <button class="btn" id="btnReset" type="button" aria-expanded="false" aria-controls="ask">Reset</button>
     </div>
   </div>
@@ -310,94 +343,99 @@ tr.off td { opacity: .6; }
 
 <main>
   <section class="kpis" aria-label="Account figures">
-    <div class="kpi data"><div class="l">Equity</div><div class="v" id="kEq">–</div><div class="s" id="kEqS">&nbsp;</div></div>
-    <div class="kpi data"><div class="l">Total P&amp;L</div><div class="v" id="kPnl">–</div><div class="s" id="kPnlS">&nbsp;</div></div>
-    <div class="kpi data"><div class="l">Today's P&amp;L</div><div class="v" id="kDay">–</div><div class="s" id="kDayS">&nbsp;</div></div>
-    <div class="kpi data"><div class="l">Drawdown</div><div class="v" id="kDd">–</div><div class="meter" id="mDd"><i></i></div><div class="s" id="kDdS">&nbsp;</div></div>
-    <div class="kpi data"><div class="l">Exposure</div><div class="v" id="kEx">–</div><div class="meter" id="mEx"><i></i></div><div class="s" id="kExS">&nbsp;</div></div>
+    <div class="kpi data"><div class="l">Account value</div><div class="v" id="kEq">–</div><div class="s" id="kEqS">&nbsp;</div></div>
+    <div class="kpi data"><div class="l">Total profit or loss</div><div class="v" id="kPnl">–</div><div class="s" id="kPnlS">&nbsp;</div></div>
+    <div class="kpi data"><div class="l">Today</div><div class="v" id="kDay">–</div><div class="s" id="kDayS">&nbsp;</div></div>
+    <div class="kpi data"><div class="l">Down from peak</div><div class="v" id="kDd">–</div><div class="meter" id="mDd"><i></i></div><div class="s" id="kDdS">&nbsp;</div></div>
+    <div class="kpi data"><div class="l">Invested</div><div class="v" id="kEx">–</div><div class="meter" id="mEx"><i></i></div><div class="s" id="kExS">&nbsp;</div></div>
   </section>
 
-  <section class="panel d px" id="pSym" aria-labelledby="hSym">
-    <div class="ph"><h2 id="hSym">Symbols</h2></div>
-    <div class="syms data">
-      <div class="symhead" aria-hidden="true"><span>Coin</span><span class="num">Mid, USDT</span><span class="num">1h</span><span class="num">Swarm</span><span class="num">Weight</span></div>
-      <div id="syms"></div>
-    </div>
-  </section>
+  <div class="col left">
+    <section class="panel d px" id="pSym" aria-labelledby="hSym">
+      <div class="ph"><h2 id="hSym">Coins</h2></div>
+      <div id="syms" class="data"></div>
+    </section>
+    <section class="panel" id="pTicket" aria-labelledby="hTicket">
+      <div class="ph"><h2 id="hTicket">Paper order</h2></div>
+      <form id="ticket" novalidate autocomplete="off">
+        <fieldset class="f"><legend>Side</legend>
+          <div class="sides"><label><input type="radio" name="side" value="BUY" checked>Buy</label><label><input type="radio" name="side" value="SELL">Sell</label></div>
+        </fieldset>
+        <div class="f"><label for="tSym">Coin</label><select id="tSym"></select></div>
+        <div class="f"><label for="tUsd">Amount, USD</label><input id="tUsd" type="text" inputmode="decimal" placeholder="1000" aria-describedby="tEst tMsg">
+          <div class="quick" id="quick" role="group" aria-label="Quick amounts"></div></div>
+        <div class="muted" id="tEst">&nbsp;</div>
+        <button class="btn main" id="tGo" type="submit">Place paper order</button>
+        <div id="tMsg" role="status"></div>
+      </form>
+    </section>
+  </div>
 
-  <section class="panel d px" id="pChart" aria-labelledby="hChart">
-    <div class="ph">
-      <h2 id="hChart">Price</h2><span class="muted" id="chartNote"></span>
-      <div class="side ph" style="margin-bottom:0">
-        <div class="seg" id="ranges" role="group" aria-label="Time range">
-          <button type="button" data-n="60">1h</button><button type="button" data-n="120">2h</button><button type="button" data-n="240">4h</button>
+  <div class="col">
+    <section class="panel d px" id="pChart" aria-labelledby="hChart">
+      <div class="coinhead ph">
+        <h2 id="hChart">Price</h2><span class="big live data" id="cPrice">–</span><span class="data" id="cChange"></span>
+        <div class="side">
+          <div class="seg" id="ranges" role="group" aria-label="Time range">
+            <button type="button" data-n="60">1h</button><button type="button" data-n="120">2h</button><button type="button" data-n="240">4h</button>
+          </div>
+          <button class="btn small" id="cTable" type="button" aria-pressed="false">Table</button>
         </div>
-        <button class="btn small" id="cTable" type="button" aria-pressed="false">Table</button>
+        <div id="cHold" class="data"></div>
       </div>
-    </div>
-    <div class="plot data" id="cPlot">
-      <canvas id="cCanvas" tabindex="0" role="img" aria-label="Candlestick chart"></canvas>
-      <div class="msg" id="cMsg">Loading bars</div>
-      <div class="tip" id="cTip" hidden></div>
-      <div class="scroll" id="cRows" tabindex="0" role="region" aria-label="Price bars table" hidden></div>
-    </div>
-    <div class="key" aria-label="Chart key">
-      <span><svg viewBox="0 0 12 12"><rect x="3" y="1.5" width="6" height="9" fill="none" stroke="var(--up)" stroke-width="1.5"/></svg>Up bar (hollow)</span>
-      <span><svg viewBox="0 0 12 12"><rect x="3" y="1.5" width="6" height="9" fill="var(--down)"/></svg>Down bar (filled)</span>
-      <span><svg viewBox="0 0 12 12"><path d="M6 1l5 10H1z" fill="var(--buy)"/></svg>Buy fill</span>
-      <span><svg viewBox="0 0 12 12"><path d="M6 11L1 1h10z" fill="var(--sell)"/></svg>Sell fill</span>
-      <span><svg viewBox="0 0 12 12"><path id="keyLine" d="M0 6h12" stroke-width="2"/></svg><span id="keyMid">Live mid</span></span>
-    </div>
-  </section>
+      <div class="plot data" id="cPlot">
+        <canvas id="cCanvas" tabindex="0" role="img" aria-label="Candlestick chart"></canvas>
+        <div class="msg" id="cMsg">Loading bars</div>
+        <div class="tip" id="cTip" hidden></div>
+        <div class="scroll" id="cRows" tabindex="0" role="region" aria-label="Price bars table" hidden></div>
+      </div>
+      <div class="key" aria-label="Chart key">
+        <span><svg viewBox="0 0 12 12"><rect x="3" y="1.5" width="6" height="9" fill="none" stroke="var(--up)" stroke-width="1.5"/></svg>Up minute</span>
+        <span><svg viewBox="0 0 12 12"><rect x="3" y="1.5" width="6" height="9" fill="var(--down)"/></svg>Down minute</span>
+        <span><svg viewBox="0 0 12 12"><path d="M6 1l5 10H1z" fill="var(--buy)"/></svg>Bought</span>
+        <span><svg viewBox="0 0 12 12"><path d="M6 11L1 1h10z" fill="var(--sell)"/></svg>Sold</span>
+        <span><svg viewBox="0 0 12 12"><path id="keyLine" d="M0 6h12" stroke-width="2"/></svg><span id="keyMid">Live price</span></span>
+        <span id="chartNote"></span>
+      </div>
+    </section>
 
-  <section class="panel" id="pTicket" aria-labelledby="hTicket">
-    <div class="ph"><h2 id="hTicket">Paper order</h2></div>
-    <form id="ticket" novalidate autocomplete="off">
-      <div class="f"><label for="tSym">Symbol</label><select id="tSym"></select></div>
-      <fieldset class="f"><legend>Side</legend>
-        <div class="sides"><label><input type="radio" name="side" value="BUY" checked>Buy</label><label><input type="radio" name="side" value="SELL">Sell</label></div>
-      </fieldset>
-      <div class="f wide"><label for="tUsd">Amount, USD</label><input id="tUsd" type="text" inputmode="decimal" placeholder="1000" aria-describedby="tEst tMsg"></div>
-      <div class="wide muted" id="tEst">&nbsp;</div>
-      <div class="wide"><button class="btn main" id="tGo" type="submit">Place paper order</button></div>
-      <div class="wide" id="tMsg" role="status"></div>
-    </form>
-  </section>
+    <section class="panel d" id="pDock" aria-label="Account details">
+      <div class="tabs ph" role="tablist" aria-label="Account details" id="tabs">
+        <button type="button" role="tab" id="tabPos" aria-controls="panePos">Positions</button>
+        <button type="button" role="tab" id="tabOrd" aria-controls="paneOrd">Orders</button>
+        <button type="button" role="tab" id="tabEq" aria-controls="paneEq">Account history</button>
+        <button type="button" role="tab" id="tabAll" aria-controls="paneAll">All votes</button>
+        <button type="button" role="tab" id="tabLog" aria-controls="paneLog">Activity</button>
+      </div>
+      <div class="pane data" id="panePos" role="tabpanel" aria-labelledby="tabPos" tabindex="0"><div id="pos"></div><div class="sums" id="sums"></div></div>
+      <div class="pane data" id="paneOrd" role="tabpanel" aria-labelledby="tabOrd" tabindex="0" hidden><div id="ord"></div></div>
+      <div class="pane data" id="paneEq" role="tabpanel" aria-labelledby="tabEq" hidden>
+        <div class="ph"><span class="muted" id="eqNote"></span><button class="btn small side" id="eTable" type="button" aria-pressed="false">Table</button></div>
+        <div class="plot" id="ePlot">
+          <canvas id="eCanvas" tabindex="0" role="img" aria-label="Account value over time"></canvas>
+          <div class="msg" id="eMsg">Waiting for account history</div>
+          <div class="tip" id="eTip" hidden></div>
+          <div class="scroll" id="eRows" tabindex="0" role="region" aria-label="Account value table" hidden></div>
+        </div>
+      </div>
+      <div class="pane data" id="paneAll" role="tabpanel" aria-labelledby="tabAll" tabindex="0" hidden>
+        <table id="swarm"><thead><tr id="swHead"><th scope="col">Agent</th></tr></thead><tbody id="swBody"></tbody></table>
+      </div>
+      <div class="pane data" id="paneLog" role="tabpanel" aria-labelledby="tabLog" tabindex="0" hidden><ul id="log"></ul><div class="empty" id="logEmpty">Nothing logged yet</div></div>
+    </section>
+  </div>
 
   <section class="panel d" id="pSwarm" aria-labelledby="hSwarm">
-    <div class="ph"><h2 id="hSwarm">Swarm votes</h2><span class="muted" id="swarmNote"></span><div class="seg side" id="swarmPick" role="group" aria-label="Coin shown"></div></div>
-    <table id="swarm" class="data-t">
-      <thead><tr id="swHead"><th scope="col">Agent</th></tr></thead>
-      <tbody id="swBody"></tbody>
-      <tfoot><tr id="swFoot"><th scope="row">Decision<div class="blurb">Votes weighted by confidence. Scores run from −1 (sell) to +1 (buy).</div></th></tr></tfoot>
-    </table>
-    <div class="empty" id="swEmpty">Waiting for agents</div>
-  </section>
-
-  <section class="panel d px" id="pEq" aria-labelledby="hEq">
-    <div class="ph"><h2 id="hEq">Equity</h2><span class="muted" id="eqNote"></span><button class="btn small side" id="eTable" type="button" aria-pressed="false">Table</button></div>
-    <div class="plot data" id="ePlot">
-      <canvas id="eCanvas" tabindex="0" role="img" aria-label="Equity curve"></canvas>
-      <div class="msg" id="eMsg">Waiting for equity history</div>
-      <div class="tip" id="eTip" hidden></div>
-      <div class="scroll" id="eRows" tabindex="0" role="region" aria-label="Equity table" hidden></div>
+    <div class="ph"><h2 id="hSwarm">Swarm vote</h2><span class="muted" id="swarmNote"></span></div>
+    <div class="data">
+      <p class="call" id="bCall">Waiting for a decision</p>
+      <p class="callwhy" id="bWhy"></p>
+      <div class="vrow axis" id="axis" aria-hidden="true"><span></span><div><span>Sell −1</span><span>+1 Buy</span><span id="axBuy"></span></div></div>
     </div>
-  </section>
-
-  <section class="panel d px" id="pPos" aria-labelledby="hPos">
-    <div class="ph"><h2 id="hPos">Positions</h2></div>
-    <div class="scroll data" tabindex="0" role="region" aria-label="Positions table"><div id="pos"></div></div>
-    <div class="sums data" id="sums"></div>
-  </section>
-
-  <section class="panel d" id="pOrd" aria-labelledby="hOrd">
-    <div class="ph"><h2 id="hOrd">Orders</h2><span class="muted" id="ordNote"></span></div>
-    <div class="scroll data" tabindex="0" role="region" aria-label="Orders table"><div id="ord"></div></div>
-  </section>
-
-  <section class="panel d" id="pLog" aria-labelledby="hLog">
-    <div class="ph"><h2 id="hLog">Activity</h2></div>
-    <div class="scroll data" tabindex="0" role="region" aria-label="Activity log"><ul id="log"></ul><div class="empty" id="logEmpty">Nothing logged yet</div></div>
+    <ul id="board" class="data-t"></ul>
+    <div class="vrow total data"><b>Combined</b><div class="lane" id="bLane"><i></i><u></u><u class="buy"></u></div><b class="num" id="bScore">–</b></div>
+    <p class="hint">A longer bar is a stronger vote. A thicker bar is a more confident one. <span id="ruleText"></span></p>
+    <div class="empty" id="swEmpty">Waiting for agents</div>
   </section>
 </main>
 <div id="toast" hidden><span id="toastText" role="status"></span><button class="btn small" id="toastX" type="button">Dismiss</button></div>
@@ -581,7 +619,7 @@ function closeAsk() {
   show($("ask"), false);
   if (had) b.focus();
 }
-$("btnFlat").onclick = e => ask(e.currentTarget, "Sell every position at the current price and pause the swarm?", "Flatten all", "flatten");
+$("btnFlat").onclick = e => ask(e.currentTarget, "Sell every position at the current price and pause the swarm?", "Sell all and pause", "flatten");
 $("btnReset").onclick = e => ask(e.currentTarget, "Reset the paper account to " + (S && ok(S.account.start_cash) ? usd(S.account.start_cash, 0) : "its starting cash") + "? This clears positions, orders and P&L.", "Reset account", "reset");
 $("askNo").onclick = closeAsk;
 $("askYes").onclick = () => { const a = asking && asking.action; closeAsk(); if (a) act(a, { action: a }); };
@@ -629,26 +667,23 @@ function tick() {
 
 /* ---------- panels ---------- */
 function render(pollStart) {
-  const a = obj(S.account), lim = obj(a.limits), q = obj(S.quotes), dec = obj(S.decisions);
+  const a = obj(S.account), lim = obj(a.limits), q = obj(S.quotes);
   const seen = [...DEFAULT.filter(s => s in q || !Object.keys(q).length), ...Object.keys(q).filter(s => !DEFAULT.includes(s))];
   symbols = seen.length ? seen : DEFAULT;
   if (!symbols.includes(sel)) pick(symbols[0]);
 
   // figures
   put($("kEq"), usd(a.equity));
-  put($("kEqS"), "Cash " + usd(a.cash));
+  put($("kEqS"), usd(a.cash) + " in cash");
   signed($("kPnl"), a.pnl, 2, usdS); put($("kPnlS"), pctS(a.pnl_pct) + " since start");
   signed($("kDay"), a.day_pnl_pct, 4, pctS); put($("kDayS"), ok(lim.max_daily_loss_pct) ? "Halts at " + pct(-Math.abs(lim.max_daily_loss_pct)) : "");
   const dd = ok(a.drawdown_pct) ? Math.abs(a.drawdown_pct) : null;
   put($("kDd"), pct(dd, 2)); meter($("mDd"), $("kDdS"), dd, lim.max_drawdown_pct, "Halts at ", true);
   put($("kEx"), pct(a.gross_pct)); meter($("mEx"), $("kExS"), a.gross_pct, lim.max_gross_pct, "Limit ", false);
 
-  const weight = {};
-  for (const p of arr(a.positions)) weight[p.symbol] = p.weight;
-  symbolRows(q, dec, weight);
-  swarm(dec, weight, pollStart);
+  coins(); board(pollStart); allVotes();
   positions(a); orders(a); logs();
-  fillSelect(); estimate();
+  fillSelect(); quick(); estimate();
   drawChart(); drawEquity();
 }
 function signed(n, v, d, f) { put(n, arrow(v, d) + f(v)); cls(n, "v " + tone(v, d)); }
@@ -658,106 +693,138 @@ function meter(m, note, v, max, word, risk) {
   cls(m, "meter" + (risk && r >= 1 ? " over" : risk && r >= .7 ? " near" : ""));
   put(note, ok(max) ? word + pct(max) + (r === null ? "" : r >= 1 ? ", at limit" : risk && r >= .7 ? ", close to limit" : "") : "");
 }
-function symbolRows(q, dec, weight) {
+const LABEL = { BUY: "Buy", SELL: "Sell" };
+const callOf = (d, w) => !d ? DASH : LABEL[d.action] || (w > 0 ? "Hold" : "Stay out");
+const held = s => arr(S && obj(S.account).positions).find(p => p.symbol === s);
+function weights() { const w = {}; for (const p of arr(S && obj(S.account).positions)) w[p.symbol] = p.weight; return w; }
+function lane(buyMark) {
+  const n = el("div", "lane"); n.append(el("i"), el("u"));
+  if (buyMark) n.append(el("u", "buy"));
+  return n;
+}
+// Length is the score, thickness is the confidence.
+function setLane(n, v, conf) {
+  const i = n.firstChild, x = ok(v) ? Math.max(-1, Math.min(1, v)) : 0;
+  cls(i, x < 0 ? "neg" : "pos"); i.style.width = Math.abs(x) * 50 + "%";
+  i.style.height = ok(conf) ? 20 + 80 * Math.max(0, Math.min(1, conf)) + "%" : "100%";
+}
+const sparks = {};
+async function loadSparks() {
+  await Promise.all(symbols.map(async s => {
+    try { sparks[s] = arr((await getJSON("/api/candles?symbol=" + encodeURIComponent(s), 8000)).candles).slice(-60).map(c => c[4]).filter(ok); } catch (e) { /* the row simply has no line */ }
+  }));
+  coins();
+}
+function sparkPath(v) {
+  if (!v || v.length < 2) return "";
+  const lo = Math.min(...v), hi = Math.max(...v), r = hi - lo || 1;
+  return "M" + v.map((c, i) => (i / (v.length - 1) * 100).toFixed(1) + " " + (26 - (c - lo) / r * 24).toFixed(1)).join("L");
+}
+function coins() {
+  const q = obj(S && S.quotes), dec = obj(S && S.decisions), w = weights();
   keyed($("syms"), symbols, s => s, s => {
-    const b = el("button", "sym"); b.type = "button";
-    b.append(el("b", "", coin(s)), el("span", "num live"), el("span", "num"), el("span", "num"), el("span", "num"));
+    const b = el("button", "sym"), k = document.createElementNS("http://www.w3.org/2000/svg", "svg"), foot = el("span", "b"); b.type = "button";
+    k.setAttribute("class", "k"); k.setAttribute("viewBox", "0 0 100 28"); k.setAttribute("preserveAspectRatio", "none"); k.setAttribute("aria-hidden", "true");
+    k.append(document.createElementNS("http://www.w3.org/2000/svg", "path"));
+    foot.append(lane(true), el("span"));
+    b.append(el("span", "n", coin(s)), el("span", "h"), k, el("span", "p num live"), el("span"), foot);
     b.onclick = () => pick(s);
     return b;
   }, (b, s) => {
-    const x = obj(q[s]), d = obj(dec[s]), c = b.children, old = ok(x.ts) && S.now - x.ts > 10;
+    const x = obj(q[s]), d = dec[s], [, h, k, p, c, foot] = b.children, stale = ok(x.ts) && S.now - x.ts > 10;
     attr(b, "aria-pressed", s === sel);
-    put(c[1], price(x.mid) + (old ? " (old)" : ""));
-    put(c[2], arrow(x.change_1h, 4) + pctS(x.change_1h)); cls(c[2], "num " + tone(x.change_1h, 4));
-    put(c[3], ok(d.score) ? score(d.score) + " " + (d.action || "") : DASH);
-    put(c[4], pct(ok(weight[s]) ? weight[s] : 0));
-    attr(b, "aria-label", `${coin(s)}, mid ${price(x.mid)}${old || link === "stale" ? " not live" : ""}, 1 hour ${pctS(x.change_1h)}, swarm ${score(d.score)} ${d.action || ""}, weight ${pct(weight[s] || 0)}`);
+    put(h, w[s] > 0 ? "Holding " + pct(w[s]) : "Not held");
+    attr(k.firstChild, "d", sparkPath(sparks[s]));
+    put(p, price(x.mid) + (stale ? " (old)" : ""));
+    put(c, arrow(x.change_1h, 4) + pctS(x.change_1h)); cls(c, "c num " + tone(x.change_1h, 4));
+    setLane(foot.children[0], d && d.score);
+    put(foot.children[1], d ? callOf(d, w[s]) + " " + score(d.score) : "No vote yet");
+    attr(b, "aria-label", `${coin(s)}, price ${price(x.mid)}${stale || link === "stale" ? " not live" : ""}, 1 hour ${pctS(x.change_1h)}, swarm ${callOf(d, w[s])} ${score(d && d.score)}, ${w[s] > 0 ? "holding " + pct(w[s]) : "not held"}`);
   });
+  const x = obj(q[sel]), p = held(sel);
+  put($("cPrice"), price(x.mid));
+  put($("cChange"), ok(x.change_1h) ? arrow(x.change_1h, 4) + pctS(x.change_1h) + " in 1 hour" : ""); cls($("cChange"), "data " + tone(x.change_1h, 4));
+  put($("cHold"), !S ? "" : p ? `Holding ${qty(p.qty)} ${coin(sel)}, worth ${usd(p.value)}, bought at ${price(p.avg)}. Profit or loss ${usdS(p.pnl)}.` : "You hold no " + coin(sel) + ".");
 }
 function pick(s) {
   if (s === sel) return;
   sel = s; candles = null; candlesErr = ""; hoverT = null;
   $("tSym").value = s;
-  if (S) { const w = {}; for (const p of arr(S.account.positions)) w[p.symbol] = p.weight; symbolRows(obj(S.quotes), obj(S.decisions), w); markSel(); }
-  estimate(); drawChart(); loadCandles(); restartBars();
+  coins(); board(-1); quick(); estimate(); drawChart(); loadCandles(); restartBars();
 }
 let barTimer = 0;
 function restartBars() { clearInterval(barTimer); barTimer = setInterval(loadCandles, 15000); }
 
 const agentLock = new Map();   // name -> time its last change finished; older polls must not undo it
-function voteCell() {
-  const td = el("td"), top = el("div", "vtop"), bar = el("div", "div");
-  top.append(el("b"), el("span")); bar.append(el("i"));
-  td.append(top, bar, el("div", "why"));
-  return td;
-}
-function setBar(bar, v) {
-  const i = bar.firstChild, x = ok(v) ? Math.max(-1, Math.min(1, v)) : 0;
-  cls(i, x < 0 ? "neg" : "pos"); i.style.width = Math.abs(x) * 50 + "%";
-}
-function swarm(dec, weight, pollStart) {
-  const agents = arr(S.agents);
-  show($("swEmpty"), !agents.length); show($("swarm"), agents.length > 0);
-  const cols = symbols.map(s => ({ s }));
-  const cells = (tr, make, upd) => {
-    // first child is the row header
-    const map = tr._cells || (tr._cells = new Map());
-    for (const [s, n] of map) if (!symbols.includes(s)) { n.remove(); map.delete(s); }
-    cols.forEach(({ s }, i) => {
-      let n = map.get(s);
-      if (!n) { n = make(s); n.dataset.s = s; map.set(s, n); }
-      if (tr.children[i + 1] !== n) tr.insertBefore(n, tr.children[i + 1] || null);
-      upd(n, s);
-    });
-  };
-  cells($("swHead"), s => { const h = el("th", "", coin(s)); h.scope = "col"; return h; }, () => {});
-  keyed($("swBody"), agents, a => a.name, a => {
-    const tr = el("tr"), th = el("th"), lab = el("label", "sw"), box = el("input");
-    th.scope = "row"; box.type = "checkbox"; box.setAttribute("role", "switch");
-    lab.append(box, el("span", "", String(a.name).replace(/([a-z])([A-Z])/g, (m, x, y) => x + " " + y.toLowerCase())), el("em"));
-    th.append(lab, el("div", "blurb"));
-    tr.append(th); tr._box = box; tr._on = lab.lastChild; tr._blurb = th.lastChild;
+const agentName = n => String(n).replace(/([a-z])([A-Z])/g, (m, x, y) => x + " " + y.toLowerCase());
+function board(pollStart) {
+  const agents = arr(S && S.agents), d = obj(S && S.decisions)[sel], w = weights()[sel] || 0;
+  show($("swEmpty"), !agents.length);
+  put($("hSwarm"), "Swarm vote on " + coin(sel));
+  put($("bCall"), d ? callOf(d, w) + " " + coin(sel) : "Waiting for a decision");
+  put($("bWhy"), d ? d.why || "No reason given" : "");
+  put($("bScore"), score(d && d.score)); setLane($("bLane"), d && d.score);
+  keyed($("board"), agents, a => a.name, a => {
+    const li = el("li"), row = el("div", "vrow"), lab = el("label", "sw"), box = el("input");
+    box.type = "checkbox"; box.setAttribute("role", "switch");
+    lab.append(box, el("span", "", agentName(a.name)));
+    row.append(lab, lane(false), el("span", "num"));
+    li.append(row, el("div", "why")); li._box = box;
     box.onchange = async () => {
       const want = box.checked, id = "agent:" + a.name;
       if (pending.has(id)) { box.checked = !want; return; }
-      put(tr._on, "Sending");
       pending.add(id);
       const r = await post({ action: "agent", name: a.name, enabled: want });
       pending.delete(id); agentLock.set(a.name, performance.now());
       if (!r.ok) box.checked = !want;
-      put(tr._on, box.checked ? "On" : "Off");
       say(r);
     };
-    return tr;
-  }, (tr, a) => {
-    if (!pending.has("agent:" + a.name) && pollStart >= (agentLock.get(a.name) || 0)) {
-      if (tr._box.checked !== !!a.enabled) tr._box.checked = !!a.enabled;
-      put(tr._on, a.enabled ? "On" : "Off");
-    }
-    put(tr._blurb, a.blurb || "");
-    cls(tr, a.enabled ? "" : "off");
-    cells(tr, voteCell, (td, s) => {
-      const v = arr(obj(dec[s]).votes).find(x => x && x.agent === a.name), [top, bar, why] = td.children;
-      put(top.children[0], v ? score(v.score) : DASH);
-      put(top.children[1], v && ok(v.confidence) ? pct(v.confidence, 0) + " confidence" : "");
-      setBar(bar, v && v.score);
-      put(why, v ? (a.enabled ? "" : "Off. Last vote: ") + (v.why || "No reason given") : !a.enabled ? "Off, no vote" : "No vote yet");
+    return li;
+  }, (li, a) => {
+    if (!pending.has("agent:" + a.name) && pollStart >= (agentLock.get(a.name) || 0) && li._box.checked !== !!a.enabled) li._box.checked = !!a.enabled;
+    const v = arr(obj(d).votes).find(x => x && x.agent === a.name), [, ln, num] = li.firstChild.children;
+    li.title = a.blurb || "";
+    cls(li, a.enabled ? "" : "off");
+    setLane(ln, v && v.score, v && v.confidence); put(num, v ? score(v.score) : DASH);
+    put(li.lastChild, v ? (a.enabled ? "" : "Off, not counted. ") + (v.why || "No reason given") + (ok(v.confidence) ? " " + pct(v.confidence, 0) + " confident." : "") : a.enabled ? "No vote yet" : "Off, no vote");
+  });
+}
+/* every agent against every coin */
+function allVotes() {
+  const dec = obj(S.decisions), w = weights(), agents = arr(S.agents);
+  const cells = (tr, make, upd) => {
+    const map = tr._cells || (tr._cells = new Map());
+    for (const [s, n] of map) if (!symbols.includes(s)) { n.remove(); map.delete(s); }
+    symbols.forEach((s, i) => {
+      let n = map.get(s);
+      if (!n) map.set(s, n = make(s));
+      if (tr.children[i + 1] !== n) tr.insertBefore(n, tr.children[i + 1] || null);
+      upd(n, s);
     });
-  });
-  cells($("swFoot"), voteCell, (td, s) => {
-    const d = dec[s], [top, bar, why] = td.children;
-    put(top.children[0], d ? (d.action || "") + " " + score(d.score) : DASH);
-    put(top.children[1], d ? "weight " + pct(weight[s] || 0) + ", target " + pct(d.target_weight) : "");
-    setBar(bar, d && d.score);
-    put(why, d ? (d.why || "No reason given") : "No decision yet");
-  });
-  keyed($("swarmPick"), symbols, s => s, s => { const b = el("button", "", coin(s)); b.type = "button"; b.onclick = () => pick(s); return b; }, () => {});
-  markSel();
+  };
+  cells($("swHead"), s => { const h = el("th", "", coin(s)); h.scope = "col"; h.append(el("small")); return h; }, (h, s) => put(h.lastChild, callOf(dec[s], w[s])));
+  keyed($("swBody"), [...agents, { name: "", enabled: true }], a => a.name, a => {
+    const tr = el("tr"), th = el("th", "", a.name ? agentName(a.name) : "Combined"); th.scope = "row"; tr.append(th); return tr;
+  }, (tr, a) => cells(tr, () => { const td = el("td"), c = el("div", "cell"); c.append(el("span", "num"), lane(!a.name)); td.append(c); return td; }, (td, s) => {
+    const d = dec[s], v = a.name ? arr(obj(d).votes).find(x => x && x.agent === a.name) : d, c = td.firstChild;
+    put(c.children[0], a.enabled ? score(v && v.score) : "Off"); setLane(c.children[1], a.enabled && v ? v.score : null, a.name && v ? v.confidence : 1);
+    c.title = (v && v.why) || "";
+  }));
 }
-function markSel() {
-  document.querySelectorAll("#swarm td").forEach(td => td.classList.toggle("sel", td.dataset.s === sel));
-  for (const [s, b] of $("swarmPick")._map || []) attr(b, "aria-pressed", s === sel);
+
+/* tabs */
+const TABS = [...$("tabs").children];
+function openTab(b, focus) {
+  for (const t of TABS) { const on = t === b; attr(t, "aria-selected", on); t.tabIndex = on ? 0 : -1; show($(t.getAttribute("aria-controls")), on); }
+  if (focus) b.focus();
+  drawEquity();
 }
+$("tabs").onclick = e => { const b = e.target.closest("button"); if (b) openTab(b); };
+$("tabs").addEventListener("keydown", e => {
+  const i = TABS.indexOf(document.activeElement), n = TABS.length;
+  const j = { ArrowLeft: (i + n - 1) % n, ArrowRight: (i + 1) % n, Home: 0, End: n - 1 }[e.key];
+  if (i >= 0 && j !== undefined) { e.preventDefault(); openTab(TABS[j], true); }
+});
 
 /* tables: columns = [label, class, update(cell, row)] */
 function table(host, cols, rows, key, emptyText, stack) {
@@ -788,6 +855,7 @@ const POS = [
 ];
 function positions(a) {
   table($("pos"), POS, arr(a.positions), p => p.symbol, "No open positions", true);
+  put($("tabPos"), "Positions" + (arr(a.positions).length ? " " + arr(a.positions).length : ""));
   keyed($("sums"), [["Cash", usd(a.cash)], ["Realized", usdS(a.realized)], ["Unrealized", usdS(a.unrealized)], ["Fees paid", usd(a.fees)]], x => x[0],
     x => { const s = el("span", "", x[0] + " "); s.append(el("b")); return s; }, (s, x) => put(s.lastChild, x[1]));
 }
@@ -809,7 +877,7 @@ const ORD = [
 function orders(a) {
   const rows = arr(a.orders), rej = rows.filter(o => o.status === "REJECTED").length;
   table($("ord"), ORD, rows, (o, i) => o.id ?? "i" + i, "No orders yet", true);
-  put($("ordNote"), rows.length ? rows.length + (rows.length >= 100 ? " latest" : "") + (rej ? ", " + rej + " rejected" : "") : "");
+  put($("tabOrd"), "Orders" + (rows.length ? " " + rows.length + (rows.length >= 100 ? "+" : "") + (rej ? ", " + rej + " rejected" : "") : ""));
 }
 function logs() {
   const rows = arr(S.log), n = new Map(), keys = new Map();
@@ -839,27 +907,39 @@ function amount() {
   const t = $("tUsd").value.replace(/[$,\s]/g, "");
   return /^(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : NaN;
 }
+let quickKey = "";
+function quick() {
+  const sell = side() === "SELL", p = held($("tSym").value || sel), key = (sell ? "S" : "B") + $("tSym").value + !!p;
+  if (key === quickKey) return;
+  quickKey = key;
+  const make = (text, f) => { const b = el("button", "btn small", text); b.type = "button"; b.onclick = () => { $("tUsd").value = f(); $("tUsd").dispatchEvent(new Event("input", { bubbles: true })); }; return b; };
+  // "All" asks for slightly more than the holding; the broker never sells more than is held.
+  const part = r => () => { const h = held($("tSym").value); return h ? (h.value * r).toFixed(2) : ""; };
+  $("quick").replaceChildren(...(sell ? p ? [make("25%", part(.25)), make("50%", part(.5)), make("All", part(1.01))] : [] : [500, 1000, 5000].map(v => make(usd(v, 0), () => String(v)))));
+}
 function estimate() {
   const s = $("tSym").value || sel, sd = side(), a = obj(S && S.account), lim = obj(a.limits);
   const x = obj(S && obj(S.quotes)[s]), px = sd === "BUY" ? x.ask : x.bid, v = amount();
-  const held = arr(a.positions).find(p => p.symbol === s);
-  let t = sd === "SELL" ? (held ? "You hold " + usd(held.value) + " of " + coin(s) + "." : "You hold no " + coin(s) + ".") : "Cash " + usd(a.cash) + ".";
+  const own = held(s);
+  let t = sd === "SELL" ? (own ? "You hold " + usd(own.value) + " of " + coin(s) + "." : "You hold no " + coin(s) + ".") : usd(a.cash) + " in cash.";
   if (link !== "live") t += " No live price.";
   else if (v > 0 && ok(px) && px > 0) t += " About " + qty(v / px) + " " + coin(s) + " at " + price(px) + (ok(lim.fee_bps) ? ", fee " + usd(v * lim.fee_bps / 1e4) : "") + ".";
   else if (ok(lim.min_order_usd)) t += " Smallest order " + usd(lim.min_order_usd, 0) + ".";
   put($("tEst"), t);
   put($("tGo"), pending.has("order") ? "Sending" : (sd === "BUY" ? "Buy " : "Sell ") + coin(s) + " (paper)");
+  cls($("tGo"), "btn main" + (sd === "SELL" ? " sell" : ""));
 }
-$("ticket").addEventListener("input", () => { if ($("tUsd").getAttribute("aria-invalid")) { $("tUsd").removeAttribute("aria-invalid"); put($("tMsg"), ""); } estimate(); });
+$("ticket").addEventListener("input", () => { if ($("tUsd").getAttribute("aria-invalid")) { $("tUsd").removeAttribute("aria-invalid"); put($("tMsg"), ""); } quick(); estimate(); });
+$("tSym").addEventListener("change", e => pick(e.target.value));
 $("ticket").addEventListener("submit", async e => {
   e.preventDefault();
   if (pending.has("order")) return;
   const v = amount(), m = $("tMsg");
-  if (!(v > 0)) { $("tUsd").setAttribute("aria-invalid", "true"); cls(m, "wide down"); put(m, "Enter an amount above zero, such as 1000."); $("tUsd").focus(); return; }
+  if (!(v > 0)) { $("tUsd").setAttribute("aria-invalid", "true"); cls(m, "down"); put(m, "Enter an amount above zero, such as 1000."); $("tUsd").focus(); return; }
   pending.add("order"); attr($("tGo"), "aria-disabled", true); put(m, ""); estimate();
   const r = await post({ action: "order", symbol: $("tSym").value, side: side(), usd: v });
   pending.delete("order"); attr($("tGo"), "aria-disabled", false); estimate();
-  cls(m, "wide" + (r.ok ? "" : " down")); put(m, r.ok ? r.message : "Not filled. " + r.message);
+  cls(m, r.ok ? "" : "down"); put(m, r.ok ? r.message : "Not filled. " + r.message); m.scrollIntoView({ block: "nearest" });
 });
 
 /* ---------- charts ---------- */
@@ -868,7 +948,7 @@ function colours() {
   const s = getComputedStyle(document.documentElement);
   for (const k of ["surface", "raised", "line", "edge", "ink", "ink2", "accent", "accent-fill", "up", "down", "buy", "sell"]) C[k] = s.getPropertyValue("--" + k).trim();
 }
-const FONT = '12px system-ui, -apple-system, "Segoe UI", sans-serif';
+const FONT = '12px "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Segoe UI", sans-serif';
 function canvas(cv) {
   const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, w = r.width, h = r.height;
   if (!w || !h) return null;
@@ -899,7 +979,7 @@ function grid(k, box, lo, hi, y, x, t0, t1, fmtV, taken = []) {
   g.beginPath();
   for (const v of tk.out) { const p = snap(y(v)); g.moveTo(0, p); g.lineTo(box.w, p); }
   g.stroke();
-  for (const v of tk.out) if (!taken.some(q => Math.abs(y(q) - y(v)) < 16)) g.fillText(fmtV(v, tk.d), box.w + 6, y(v));
+  for (const v of tk.out) if (y(v) > 6 && !taken.some(q => Math.abs(y(q) - y(v)) < 16)) g.fillText(fmtV(v, tk.d), box.w + 6, y(v));
   g.textBaseline = "alphabetic"; g.textAlign = "center";
   for (const [t, l] of timeTicks(t0, t1, box.w)) { const p = x(t), m = g.measureText(l).width / 2; if (p - m >= 0 && p + m <= box.w) g.fillText(l, p, box.top + box.h + 17); }
 }
@@ -919,14 +999,14 @@ function tip(node, rows, x, plotW) {
 /* candles */
 let span = window.innerWidth < 720 ? 60 : 120, hoverT = null, view = null, tableC = false;
 function drawChart() {
-  put($("hChart"), coin(sel) + "/USDT, 1-minute bars");
+  put($("hChart"), coin(sel) + "/USDT");
   for (const b of $("ranges").children) attr(b, "aria-pressed", Number(b.dataset.n) === span);
   const has = candles && candlesFor === sel, all = has ? candles : [];
   const msg = !has ? candlesErr || (link === "offline" ? "No bars loaded" : "Loading bars") : !all.length ? "No closed bars yet" : "";
   put($("cMsg"), msg); show($("cMsg"), !!msg);
   const lastBar = all.length ? all[all.length - 1][0] : null, late = lastBar !== null && srvNow() - lastBar > 180;
   put($("chartNote"), candlesErr && all.length ? candlesErr + " Bars end " + clock(lastBar, false) : late ? "Bars end " + clock(lastBar, false) : "");
-  put($("keyMid"), link === "live" ? "Live mid" : "Last known mid (not live)");
+  put($("keyMid"), link === "live" ? "Live price" : "Last known price (not live)");
   if (tableC) return barTable(all);
   const k = canvas($("cCanvas"));
   view = null;
@@ -990,8 +1070,8 @@ function drawEquity() {
   const pts = arr(S && obj(S.account).equity_curve).filter(p => Array.isArray(p) && ok(p[0]) && ok(p[1]));
   const start = obj(S && S.account).start_cash;
   put($("eqNote"), pts.length > 1 ? "Since " + stamp(pts[0][0]) : "");
-  put($("eMsg"), "Waiting for equity history"); show($("eMsg"), pts.length < 2);
-  if (tableE) return table($("eRows"), [["Time", "", (td, p) => put(td, stamp(p[0]))], ["Equity", "num", (td, p) => put(td, usd(p[1]))], ["Since start", "num", (td, p) => pnlCell(td, ok(start) ? p[1] - start : null)]], pts.slice(-200).reverse(), (p, i) => p[0] + ":" + i, "No equity history", false);
+  put($("eMsg"), "Waiting for account history"); show($("eMsg"), pts.length < 2);
+  if (tableE) return table($("eRows"), [["Time", "", (td, p) => put(td, stamp(p[0]))], ["Equity", "num", (td, p) => put(td, usd(p[1]))], ["Since start", "num", (td, p) => pnlCell(td, ok(start) ? p[1] - start : null)]], pts.slice(-200).reverse(), (p, i) => p[0] + ":" + i, "No account history", false);
   const k = canvas($("eCanvas")); viewE = null;
   if (!k || pts.length < 2) { show($("eTip"), false); return; }
   const { g, w, h, snap } = k, t0 = pts[0][0], t1 = Math.max(pts[pts.length - 1][0], t0 + 1);
@@ -1057,9 +1137,11 @@ new ResizeObserver(drawEquity).observe($("ePlot"));
 window.addEventListener("resize", () => { drawChart(); drawEquity(); });
 matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { colours(); drawChart(); drawEquity(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { tick(); poll(); } });
-symbolRows({}, {}, {});
+coins(); quick(); openTab(TABS[0]);
+put($("axBuy"), "Buys at +0.25"); put($("ruleText"), "Turn an agent off to leave it out of the vote.");
+setInterval(loadSparks, 60000);
 setInterval(tick, 250);
-poll(); loadCandles(); restartBars();
+poll(); loadCandles(); restartBars(); loadSparks();
 </script>
 </body>
 </html>
