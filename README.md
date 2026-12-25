@@ -4,6 +4,11 @@ A live crypto **paper-trading** desk. Four small agents vote on BTC, ETH, SOL an
 BNB every minute using real Binance prices, a risk agent sizes positions, and a
 simulated broker fills the orders. A local dashboard shows it all and lets you steer.
 
+## [Open the live demo](https://arkeshbora1-hue.github.io/swarm-desk/)
+
+It runs in your browser with your own $100,000 of simulated money. Pause the swarm, switch
+agents on and off, or place paper orders. Nobody else sees it, and a reload starts it over.
+
 There is no real-money order path, no API key and no account connection.
 Python standard library only, so there is nothing to install.
 
@@ -38,6 +43,7 @@ Developed on Python 3.14. The account lives in memory, so restarting resets it t
 | `broker.py` | Simulated fills, fees, slippage, exact accounting, loss limits |
 | `server.py` | Main loop and local web API, reachable only from this computer |
 | `static/index.html` | Dashboard |
+| `index.html`, `demo.py` | The public demo: the same Python running in the browser with Pyodide |
 | `replay.py` | Historical replay without lookahead |
 | `CONTRACT.md` | Interface shared by the modules |
 

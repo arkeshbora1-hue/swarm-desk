@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="A live crypto paper-trading desk that runs in your browser. Simulated money only.">
+<title>Swarm Desk live demo (paper money)</title>
+<style>
+  :root { --bg: #15191c; --ink: #e8eaed; --soft: #a4abb3; --line: #333a40; --link: #7ab4ff; }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #ffffff; --ink: #1b1f23; --soft: #57606a; --line: #d5dade; --link: #0b57c2; }
+  }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; height: 100dvh; background: var(--bg); color: var(--ink);
+         font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+  .bar { display: flex; flex-wrap: wrap; gap: 2px 16px; padding: 7px 14px; border-bottom: 1px solid var(--line); color: var(--soft); }
+  a { color: var(--link); }
+  a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  #wait { margin: auto; padding: 24px; max-width: 44ch; }
+  #wait h1 { font-size: 20px; margin: 0 0 6px; }
+  #wait p { margin: 0; color: var(--soft); }
+  iframe { flex: 1; width: 100%; min-height: 0; border: 0; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <span>Your own private demo. It runs in this tab and starts over when you reload.</span>
+  <a href="https://github.com/arkeshbora1-hue/swarm-desk">Code and results</a>
+</div>
+<main id="wait"><h1>Swarm Desk</h1><p id="step" role="status">Loading Python. The first visit can take a little while.</p></main>
+<iframe id="desk" title="Swarm Desk dashboard" hidden></iframe>
+<script src="https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.js"
+        integrity="sha384-0Tw0jFeRF+UzB1HbzjzDi5ZNMyMclQPHmYkEquv9V+lAj/rZBHxu1c35Uq28kDPo" crossorigin="anonymous"></script>
+<script>
+"use strict";
+const PRICES = "https://data-api.binance.vision/api/v3/";
+const SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT"];
+const pause = ms => new Promise(r => setTimeout(r, ms));
+
+async function text(url) {
+  const r = await fetch(url, { signal: AbortSignal.timeout(8000), cache: "no-store" });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.text();
+}
+
+// Repeat a job forever, waiting longer after each failure (up to 30 s).
+async function repeat(kind, ms, feed, job) {
+  for (let fails = 0; ; ) {
+    try { await job(); fails = 0; }
+    catch (e) { fails++; feed.failed(kind, "Cannot get prices from Binance: " + e.message); }
+    await pause(Math.min(30000, ms * 2 ** fails));
+  }
+}
+
+async function start() {
+  if (!window.loadPyodide) throw new Error("Python could not be downloaded");
+  const files = ["market.py", "swarm.py", "broker.py", "server.py", "demo.py"];
+  const [py, page, ...code] = await Promise.all([loadPyodide(), text("static/index.html"), ...files.map(text)]);
+  files.forEach((name, i) => py.FS.writeFile(name, code[i]));
+  const demo = py.pyimport("demo"), feed = demo.feed;
+
+  const quotes = "ticker/bookTicker?symbols=" + encodeURIComponent(JSON.stringify(SYMBOLS));
+  repeat("quotes", 2000, feed, async () => feed.take_quotes(await text(PRICES + quotes)));
+  repeat("candles", 2000, feed, async () => {
+    const wanted = JSON.parse(feed.wanted());
+    if (!wanted.length) return;
+    const clock = JSON.parse(await text(PRICES + "time")).serverTime;
+    await Promise.all(wanted.map(async ([s, n]) =>
+      feed.take_candles(s, await text(PRICES + "klines?symbol=" + s + "&interval=1m&limit=" + n), clock)));
+  });
+  setInterval(() => demo.tick(), 1000);
+
+  // The dashboard is the same file the local server uses; its requests are answered here.
+  window.deskFetch = async (url, options = {}) => {
+    const u = new URL(url, "https://desk.invalid");
+    const reply = demo.answer(u.pathname, u.searchParams.get("symbol") || "", options.body || "");
+    const [status, body] = reply.toJs();
+    reply.destroy();
+    return new Response(body, { status, headers: { "Content-Type": "application/json" } });
+  };
+  // Open with a filled chart, but never keep a visitor waiting on a slow price feed.
+  document.getElementById("step").textContent = "Getting live prices.";
+  for (let i = 0; i < 40 && !feed.ready(); i++) await pause(200);
+  const frame = document.getElementById("desk");
+  frame.srcdoc = page.replace("<head>", "<head><script>window.fetch = parent.deskFetch;<\/script>");
+  document.getElementById("wait").hidden = true;
+  frame.hidden = false;
+}
+
+start().catch(e => {
+  console.error(e);
+  document.getElementById("step").textContent =
+    "The demo could not start (" + e.message + "). Reload to try again, or run it from the code link above.";
+});
+</script>
+</body>
+</html>
