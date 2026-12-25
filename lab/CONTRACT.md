@@ -62,3 +62,13 @@ On the holdout, after costs (25 bps fee + 5 bps slippage), a model is APPROVED o
 5. no lookahead: truncating later bars never changes an earlier target;
 6. development-period deflated Sharpe probability >= 0.90.
 Otherwise REJECTED. No retuning and retrying on the holdout. "Nothing passed" is a valid result.
+
+## Clarifications (set 2026-12-25, before the holdout was opened; the gate itself is unchanged)
+- Refit each model on its own declared `refit_days`, because that is what the paper account does.
+  Use a 365-day warm-up.
+- Approvals use `lab.book.code_hash(name)`.
+- The paper account keeps the broker's 3% daily-loss and 10% drawdown halts. The backtest does
+  not model them, so Risk also reports each candidate with those halts applied. That report is
+  information only: it can never turn a REJECTED model into an APPROVED one.
+- Development deflated Sharpe is recomputed with the final TRIALS count, covering every batch,
+  before the holdout is opened. All batches are frozen first, then opened together, once.
