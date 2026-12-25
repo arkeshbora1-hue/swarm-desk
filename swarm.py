@@ -189,6 +189,9 @@ class RiskAgent:
     window = 120
     min_bars = 61
 
+    def __init__(self, bar_minutes=1):
+        self.bars_per_year = MINUTES_PER_YEAR / bar_minutes
+
     def size_for_volatility(self, annual_volatility):
         """Calm coins get bigger positions, jumpy coins get smaller ones."""
         return clamp(self.TARGET_ANNUAL_VOLATILITY / annual_volatility, 0.0, self.MAX_WEIGHT)
@@ -197,7 +200,7 @@ class RiskAgent:
         bars = clean(candles)
         if len(bars) < self.min_bars:
             return 0.0, f"Waiting for history ({len(bars)} of {self.min_bars} bars)."
-        volatility = stdev(returns(bars[-self.window - 1:])) * math.sqrt(MINUTES_PER_YEAR)
+        volatility = stdev(returns(bars[-self.window - 1:])) * math.sqrt(self.bars_per_year)
         if not math.isfinite(volatility) or volatility < 1e-6:
             return 0.0, "Volatility cannot be measured, so no position."
         weight = self.size_for_volatility(volatility)
@@ -207,12 +210,12 @@ class RiskAgent:
 # ---- decision ----
 
 class Swarm:
-    def __init__(self, symbols, threshold=0.25):
+    def __init__(self, symbols, threshold=0.25, bar_minutes=1):
         self.symbols = list(symbols)
         self.threshold = threshold
         self.agents = [TrendAgent(), MeanReversionAgent(), BreakoutAgent(), VolumeFlowAgent()]
         self.enabled = {a.name: True for a in self.agents}
-        self.risk = RiskAgent()
+        self.risk = RiskAgent(bar_minutes)
 
     def set_enabled(self, name, on):
         if name not in self.enabled:

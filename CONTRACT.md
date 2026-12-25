@@ -1,7 +1,8 @@
 # Swarm Desk: module contract
 
 Live crypto prices, simulated (paper) execution. There is NO real order path, no
-API keys, no account connection, and none may be added.
+API keys, no account connection, and none may be added to these modules. The Alpaca paper
+bot (bot.py, alpaca_bot.py) is separate and is described in README.md.
 
 Python 3.14 standard library only. No pip, no node, no CDN. Windows host.
 Symbols: BTCUSDT, ETHUSDT, SOLUSDT, BNBUSDT. Times are epoch seconds (float).
