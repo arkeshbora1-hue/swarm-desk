@@ -69,7 +69,9 @@ def code_hash(name, registry=None):
 
     Read from disk, newlines normalised, imports followed to any depth. lab/models/__init__.py
     counts only if the model imports from it, or is built by a function written there (whose
-    settings would otherwise escape the hash). The name of the class is included.
+    settings would otherwise escape the hash). The name of the class is included, and so are the
+    plain settings of these modules, their classes and a new instance as they stand in memory, so
+    a value changed from another file changes the hash.
     """
     if registry is None:
         from lab.models import REGISTRY as registry
@@ -88,7 +90,36 @@ def code_hash(name, registry=None):
     digest = hashlib.sha256(type(factory()).__qualname__.encode())
     for module in sorted(files):
         digest.update(f"{module}\0{len(files[module])}\0".encode() + files[module])
+        digest.update(repr(_settings(module)).encode())
+    digest.update(repr(_plain(vars(factory()))).encode())
     return digest.hexdigest()
+
+
+def _settings(module):
+    """Plain values held by a loaded module and by the classes written in it."""
+    space = vars(importlib.import_module(module))
+    classes = {k: _plain(vars(c)) for k, c in space.items()
+               if inspect.isclass(c) and c.__module__ == module}
+    return _plain(space), sorted(classes.items())
+
+
+def _plain(space):
+    """Sorted (name, value) pairs for the values whose repr is the same in every process."""
+    def text(x):
+        if x is None or isinstance(x, (bool, int, float, str, bytes)):
+            return repr(x)
+        if isinstance(x, (tuple, list)):
+            parts = [text(y) for y in x]
+        elif isinstance(x, (set, frozenset)):
+            parts = [text(y) for y in x]
+            parts = None if None in parts else sorted(parts)
+        elif isinstance(x, dict):
+            parts = [text(y) for pair in x.items() for y in pair]
+        else:
+            return None
+        return None if parts is None or None in parts else f"{type(x).__name__}({','.join(parts)})"
+    found = ((k, text(x)) for k, x in space.items() if not k.startswith("__"))
+    return sorted((k, t) for k, t in found if t is not None)
 
 
 def _source(module):

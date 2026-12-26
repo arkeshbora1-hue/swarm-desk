@@ -80,6 +80,46 @@ themselves are weak, not just the fees.
 
     python backtest.py 2026-01-01 2026-12-25
 
+## Model lab
+
+`lab/` tests published trading models the way a cautious firm would. Research, data, models,
+backtesting, trading and risk are kept separate, and a model may trade a second simulated
+account only if the risk check approves it.
+
+**No model has been approved.** Eleven were built from published papers, some with authors at
+Citadel, AQR, Man AHL and CFM. We found no trading firm that has released a trained trading
+model; [lab/RESEARCH.md](lab/RESEARCH.md) lists what each one has published.
+
+Design period, 2021 to 2024, 4 coins, after 0.25% fee and 0.05% slippage per trade:
+
+| Model | Return | Sharpe | Holding the coins at the same exposure, Sharpe | Max drawdown | Luck test (needs 0.90) |
+|---|---|---|---|---|---|
+| `donchian_ensemble` | 90.9% | 1.43 | 1.41 | 13.2% | 0.897 |
+| `xsmom_3w` | 269.8% | 1.39 | 1.39 | 36.9% | 0.891 |
+| `cfm_trend_5m` | 181.5% | 1.34 | 1.41 | 28.1% | 0.862 |
+| `aqr_tsmom_1_3_12m` | 94.6% | 1.25 | 1.43 | 19.8% | 0.815 |
+| `ddnm` (machine learning) | 351.9% | 1.21 | 1.43 | 46.4% | 0.788 |
+| `tsmom_12m` | 185.4% | 1.20 | 1.41 | 35.2% | 0.785 |
+| `ahl_macd` | 67.4% | 1.18 | 1.42 | 16.4% | 0.774 |
+| `vol_managed` | 222.4% | 0.90 | 1.42 | 65.8% | 0.567 |
+| `dmn_linear_sharpe` (machine learning) | 26.8% | 0.72 | 1.44 | 12.5% | 0.425 |
+| `voc_rff_ridge` (machine learning) | 29.7% | 0.58 | 1.40 | 18.3% | 0.321 |
+| `ridge_weekly` (machine learning) | -5.2% | -0.04 | 1.44 | 19.8% | 0.045 |
+
+The luck test is the deflated Sharpe probability, which allows for how many models were tried.
+Buying and holding all four coins returned 3,690% with a 92% drawdown. The coins were chosen
+knowing they did well, so every row is flattered. Prices from 2025 on have not been used to test
+any model; they are kept for one final test. The rules are in [lab/CONTRACT.md](lab/CONTRACT.md)
+and the risk review in [lab/RISK.md](lab/RISK.md).
+
+    python -m lab.validate            # the table above
+    python -m lab.book --status       # the second simulated account
+
+## Use it from an AI assistant
+
+`mcp_server.py` lets an assistant read the desk and place simulated orders. Setup is in
+[MCP.md](MCP.md). It has not yet been tried in a real client.
+
 ## How it works
 
 | File | Job |

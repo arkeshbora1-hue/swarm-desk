@@ -45,8 +45,8 @@ SETTINGS = {
     # how they are measured
     "fee_bps": 25,
     "slip_bps": 5,
-    "warmup_days": 365,             # the contract's choice, for development and the judged window
-    "judged_history_start": None,   # e.g. "2021-01-01", what the paper account loads; see RISK.md
+    "warmup_days": 365,             # the contract's choice, for development
+    "judged_history_start": "2021-01-01",   # the same history the paper account loads
     "lookahead_cuts": 24,
     "dev_start": "2021-01-01",
     "dev_end": "2025-01-01",

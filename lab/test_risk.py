@@ -1,4 +1,5 @@
 import contextlib
+from collections import UserDict
 import io
 import importlib
 import json
@@ -81,7 +82,7 @@ class Broken(Good):
 
 class Remembers(Good):
     """Peeks by keeping what an earlier run in the same process saw."""
-    name, SEEN = "remembers", {}
+    name, SEEN = "remembers", UserDict()      # code_hash cannot read inside a UserDict
 
     def target(self, history):
         out = {}
@@ -90,6 +91,11 @@ class Remembers(Good):
                 self.SEEN[s, c.t] = c.c
             out[s] = 0.2 if self.SEEN.get((s, b[-1].t + DAY), 0) > b[-1].c else 0.0
         return out
+
+
+class RemembersOpenly(Remembers):
+    """The same cheat with its memory in a plain dict, which code_hash does read."""
+    SEEN = {}
 
 
 class Interrupts(Good):
@@ -202,6 +208,11 @@ class Final(Gate):
         m = r["models"]["remembers"]
         self.assertTrue(m["lookahead"]["ok"])               # the truncation check alone misses it
         self.assertIn("5_no_lookahead", m["failed"])
+
+    def test_plain_memory_counts_as_a_changed_model_before_the_holdout_opens(self):
+        RemembersOpenly.SEEN.clear()
+        with self.assertRaises(g.Changed):
+            g.rehearse(self.lab(RemembersOpenly), self.folder)
 
     def test_needs_a_reason_and_listed_trials(self):
         with self.assertRaises(g.Refused):

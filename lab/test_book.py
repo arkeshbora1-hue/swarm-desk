@@ -23,11 +23,18 @@ T0 = 1_704_067_200              # 2024-01-01 00:00 UTC
 BTC, ETH, SOL, BNB = B.COINS
 NAN, INF = float("nan"), float("inf")
 
+# What a fake model wants and what it was asked are kept in UserLists, which code_hash does not
+# read. Plain settings would count as a change to the model, as they should for a real one.
 MODEL = '''
-class Fake:
+from collections import UserList
+
+class Remote(type):
+    want = property(lambda c: c._want[0], lambda c, w: c._want.__setitem__(0, w))
+
+class Fake(metaclass=Remote):
     name = "{name}"; source = "test"; interval = "{interval}"; min_bars = 3; refit_days = {refit}
-    want = {{"BTCUSDT": 0.2}}
-    log = []
+    _want = UserList([{{"BTCUSDT": 0.2}}])
+    log = UserList()
     def fit(self, history):
         self.log.append(("fit", max(b[-1].t for b in history.values())))
     def target(self, history):
@@ -173,6 +180,17 @@ class Hash(Case):
         self.assertEqual(sorted(read), ["lab.models.base", "lab.models.learned", "lab.models.ml"])
         self.assertTrue(all((models / f"{m.split('.')[-1]}.py").exists() for m in read))
         with mock.patch.object(B, "_source", lambda m: real(m) + b"#" * (m == "lab.models.ml")):
+            self.assertNotEqual(B.code_hash("ridge_weekly"), one)
+        self.assertEqual(B.code_hash("ridge_weekly"), one)
+
+    def test_code_hash_sees_a_setting_changed_from_another_file(self):
+        from unittest import mock
+        from lab.models import REGISTRY
+        import lab.models.base as base
+        kind, one = type(REGISTRY["ridge_weekly"]()), B.code_hash("ridge_weekly")
+        with mock.patch.object(kind, "ENTER", kind.ENTER * 2):
+            self.assertNotEqual(B.code_hash("ridge_weekly"), one)
+        with mock.patch.object(base, "NEW_SETTING", 1, create=True):
             self.assertNotEqual(B.code_hash("ridge_weekly"), one)
         self.assertEqual(B.code_hash("ridge_weekly"), one)
 

@@ -11,6 +11,7 @@ from market import Candle
 
 START = 18262 * DAY     # 2020-01-01
 COINS = ("BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT")
+BATCH_1 = ("tsmom_12m", "donchian_ensemble", "xsmom_3w", "vol_managed", "ridge_weekly")
 
 
 def bars(closes, start=START):
@@ -88,8 +89,10 @@ class Shared(unittest.TestCase):
                     w = m.target(cut(data, end))
                     self.check(w)
                     used += sum(w.values())
-                if drift > 0:
+                if drift > 0 and name in BATCH_1:   # batch 2 is checked in test_firm_models.py
                     self.assertGreater(used, 0, name)
+                if m.refit_days is not None:        # learned: cash until fitted
+                    self.assertEqual(REGISTRY[name]().target(data), dict.fromkeys(COINS, 0.0), name)
 
     def test_deterministic_pure_and_no_lookahead(self):
         data = market_of(900)

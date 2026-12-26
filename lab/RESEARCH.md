@@ -45,7 +45,7 @@ Source: Baz, Granger, Harvey, Le Roux, Rattray, "Dissecting Investment Strategie
 not open the original; the formula is as restated in arXiv 1904.04912 sec. III-A, eq. 4-8 [P for the restatement].
 - Pairs (S,L) = (8,24), (16,48), (32,96). EWMA half-life `log(0.5)/log(1 - 1/S)`, i.e. alpha = 1/S.
 - `q = (EWMA_S - EWMA_L) / std(price, 63 days)`; `Y = q / std(q, 252 days)`.
-- Response `phi(y) = y * exp(-y^2/4) / 0.89`. Signal = mean of phi over the three pairs. It falls after |y| = 1.41.
+- Response `phi(y) = y * exp(-y^2/4) / 0.89`. Signal = phi of the mean of the three `Y` values (corrected by Models against eq. 7-8). It falls after |y| = 1.41.
 - OURS: daily bars; clip the mean at 0. Trade only when the target moves by a preset band (suggest 0.05 of equity).
 - Evidence: original reports futures and swaps, 1990-2015 [S]. In 1904.04912 Exhibit 8, at only 10 bps cost,
   MACD Sharpe was 0.72, sign-of-return 0.86, long-only 0.63.
@@ -208,7 +208,7 @@ repo's licence. We did not read winners' code. The rules pages we read were DRW,
 ### 6.1 Reserve BUILD: linear Deep Momentum Network (Oxford-Man)
 arXiv 1904.04912, sec. III-B, IV-A, V-B/C, VI-A, appendix, Exhibit 9 [P].
 - Architecture: `X = tanh(w'u + b)` (eq. 17). Eight inputs: returns over 1 day, 1, 3, 6 and 12 months, each / (daily vol * sqrt(days)); three
-  A2 `Y` values. Winsorise at 5 EWM standard deviations, 252-day half-life.
+  A2 `Y` values, plus the same features for the previous 5 days. Winsorise at 5 EWM standard deviations, 252-day half-life.
 - Loss: minus annualised Sharpe of `X * (15%/vol) * next-day return` (eq. 16) plus L1 on w (eq. 18). Vol: 60-day-span EW standard deviation.
   For costs, train on returns net of cost times the change in X/vol (sec. VI-A).
 - Training: Adam, at most 100 epochs, last 10% of the block for validation, stop after 25 epochs without gain, 50 random searches,

@@ -65,7 +65,8 @@ Otherwise REJECTED. No retuning and retrying on the holdout. "Nothing passed" is
 
 ## Clarifications (set 2026-12-25, before the holdout was opened; the gate itself is unchanged)
 - Refit each model on its own declared `refit_days`, because that is what the paper account does.
-  Use a 365-day warm-up.
+  Development runs use a 365-day warm-up. The judged window (2025 on) is given all bars from
+  2021-01-01, the same history the paper account loads, so the model judged is the model run.
 - Approvals use `lab.book.code_hash(name)`.
 - The paper account keeps the broker's 3% daily-loss and 10% drawdown halts. The backtest does
   not model them, so Risk also reports each candidate with those halts applied. That report is
