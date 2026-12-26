@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
+import os
 import threading
 import time
 from collections import deque
@@ -17,16 +19,67 @@ from swarm import Swarm
 
 SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT"]
 INDEX = Path(__file__).parent / "static" / "index.html"
+SAVES = Path(__file__).parent / "data"
+SAVE_EVERY_S = 30               # trades and button presses are saved at once
 
 
 class BadRequest(Exception):
     pass
 
 
+class Damaged(Exception):
+    pass
+
+
+class Store:
+    """One JSON file with a checksum, replaced whole so that a crash cannot leave half of it."""
+
+    def __init__(self, path):
+        self.path = Path(path)
+
+    @staticmethod
+    def _digest(state):
+        return hashlib.sha256(json.dumps(state, sort_keys=True, allow_nan=False).encode()).hexdigest()
+
+    def read(self):
+        """The saved state, or None if there is none yet."""
+        try:
+            raw = self.path.read_bytes()
+        except FileNotFoundError:
+            return None
+        try:
+            saved = json.loads(raw)
+            if saved["format"] != 1 or saved["sha256"] != self._digest(saved["state"]):
+                raise ValueError("its contents do not match its checksum")
+            return saved["state"]
+        except (ValueError, KeyError, TypeError, RecursionError) as e:
+            raise Damaged(str(e)) from e
+
+    def write(self, state):
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        temp = self.path.with_suffix(".tmp")
+        with open(temp, "w", encoding="utf-8") as f:
+            json.dump({"format": 1, "sha256": self._digest(state), "state": state}, f, allow_nan=False)
+            f.flush()
+            os.fsync(f.fileno())
+        for attempt in range(10):
+            try:
+                return os.replace(temp, self.path)
+            except PermissionError:     # Windows: a virus scanner or backup has it open
+                if attempt == 9:
+                    raise
+                time.sleep(0.05)
+
+    def set_aside(self, now):
+        kept = self.path.with_name(f"{self.path.stem}.damaged-{int(now)}.json")
+        os.replace(self.path, kept)
+        return kept
+
+
 class Desk:
     """Joins feed -> swarm -> broker. One lock guards every state change."""
 
-    def __init__(self, feed, broker, swarm, running=False, clock=time.time):
+    def __init__(self, feed, broker, swarm, running=False, clock=time.time, store=None):
         self.feed, self.broker, self.swarm = feed, broker, swarm
         self.running = running
         self.clock = clock
@@ -38,7 +91,65 @@ class Desk:
         self.lock = threading.RLock()
         self._stop = threading.Event()
         self._feed_was_ok = None
-        self.say("info", "Desk opened with simulated money.")
+        self.store, self._saved, self._saved_at, self._save_failed = store, None, 0.0, False
+        self._open()
+
+    # ---- saving ----
+    def _open(self):
+        """Carry on from the saved account if there is one. It also remembers Start or Pause."""
+        try:
+            saved = self.store.read() if self.store else None
+            if saved is None:
+                self.say("info", "Desk opened with simulated money.")
+            else:
+                self._restore(saved)
+        except Damaged as e:
+            kept = self.store.set_aside(self.clock())
+            self.running = False
+            self.say("warn", f"The saved account could not be read ({e}). It was kept as {kept.name}. "
+                             "This is a new account, paused.")
+        self.save()
+
+    def _restore(self, saved):
+        try:
+            when, log = float(saved["ts"]), [
+                {"ts": float(x["ts"]), "level": str(x["level"]), "text": str(x["text"])}
+                for x in saved["log"]]
+            running, agents = saved["running"], dict(saved["agents"])
+            if type(running) is not bool or any(type(on) is not bool for on in agents.values()):
+                raise ValueError("a switch is not on or off")
+            self.broker.load(saved["account"])      # last, because it is the only step with effects
+        except (ValueError, KeyError, TypeError, AttributeError, ArithmeticError) as e:
+            raise Damaged(f"{type(e).__name__}: {e}") from e
+        self.running = running
+        self.log.extend(log)
+        for name, on in agents.items():
+            if name in self.swarm.enabled:
+                self.swarm.set_enabled(name, on)
+        away = max(0, round((self.clock() - when) / 60))
+        self.say("info", f"Desk reopened with its saved account after {away} min away. "
+                         f"The swarm is {'running' if running else 'paused'}.")
+
+    def save(self, force=True):
+        """Write the account now, or with force=False only if it traded, switched or is due."""
+        if not self.store:
+            return
+        with self.lock:
+            account, now = self.broker.dump(), self.clock()
+            key = (account["next_id"], account["halted"], self.running, dict(self.swarm.enabled))
+            if not force and key == self._saved and 0 <= now - self._saved_at < SAVE_EVERY_S:
+                return
+            self._saved, self._saved_at = key, now
+            try:
+                self.store.write({"ts": now, "running": self.running, "agents": dict(self.swarm.enabled),
+                                  "log": list(self.log), "account": account})
+                if self._save_failed:
+                    self.say("info", "The account is being saved again.")
+                self._save_failed = False
+            except OSError as e:
+                if not self._save_failed:
+                    self.say("warn", f"The account could not be saved: {e}. Still trying.")
+                self._save_failed = True
 
     def say(self, level, text):
         self.log.appendleft({"ts": self.clock(), "level": level, "text": text})
@@ -102,6 +213,7 @@ class Desk:
         while not self._stop.wait(1.0):
             try:
                 self.tick()
+                self.save(force=False)
             except Exception as e:  # keep serving, but never trade on through a fault
                 with self.lock:
                     self.running = False
@@ -112,6 +224,13 @@ class Desk:
 
     # ---- controls ----
     def control(self, body):
+        try:
+            with self.lock:
+                return self._control(body)
+        finally:
+            self.save()
+
+    def _control(self, body):
         if not isinstance(body, dict):
             raise BadRequest("Expected a JSON object.")
         action = body.get("action")
@@ -258,15 +377,23 @@ def make_handler(desk, port):
     return Handler
 
 
+class Server(ThreadingHTTPServer):
+    # Windows would otherwise let a second desk share the port, and the saved account with it.
+    allow_reuse_address = os.name != "nt"
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--port", type=int, default=8787)
     ap.add_argument("--cash", type=float, default=100_000)
-    ap.add_argument("--start", action="store_true", help="start the swarm immediately")
+    ap.add_argument("--start", action="store_true", help="start the swarm at once if the account is new; a saved one stays as it was left")
+    ap.add_argument("--data", type=Path, default=SAVES, help="folder for the saved account")
     args = ap.parse_args()
     feed = MarketFeed(SYMBOLS)
-    desk = Desk(feed, PaperBroker(cash=args.cash), Swarm(SYMBOLS), running=args.start)
-    httpd = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(desk, args.port))
+    httpd = Server(("127.0.0.1", args.port), None)      # first, so one desk owns the saved file
+    store = Store(args.data / f"desk_{args.port}.json")
+    desk = Desk(feed, PaperBroker(cash=args.cash), Swarm(SYMBOLS), running=args.start, store=store)
+    httpd.RequestHandlerClass = make_handler(desk, args.port)
     feed.start()
     threading.Thread(target=desk.run, daemon=True).start()
     print(f"Swarm Desk (paper money): http://127.0.0.1:{args.port}", flush=True)
@@ -276,6 +403,7 @@ def main():
         pass
     finally:
         desk.stop()
+        desk.save()
         feed.stop()
         httpd.server_close()
 

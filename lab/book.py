@@ -27,15 +27,13 @@ import os
 import sys
 import threading
 import time
-from collections import deque
 from contextlib import contextmanager
 from copy import deepcopy
 from datetime import datetime, timezone
-from decimal import Decimal
 from pathlib import Path
 
 import market
-from broker import MAX_ORDERS, PaperBroker, RiskLimits, _Position
+from broker import PaperBroker, RiskLimits
 from lab.validate import COINS, DAY, MAX_COIN, MAX_TOTAL, STEPS, check_targets
 
 ROOT = Path(__file__).resolve().parent
@@ -159,28 +157,7 @@ def _is_model_module(name):
 
 # ---------------------------------------------------------------- saving the account
 
-def _dump_broker(b):
-    """Exact copy of a PaperBroker. It has no save method, so this knows its private fields."""
-    with b._lock:
-        return {
-            "start": str(b._start), "cash": str(b._cash), "realized": str(b._realized),
-            "fees": str(b._fees), "peak": str(b._peak), "day_start": str(b._day_start),
-            "day": b._day, "halted": b._halted, "halt_reason": b._halt_reason,
-            "next_id": b._next_id,
-            "positions": {s: [str(p.qty), str(p.cost), str(p.mark)]
-                          for s, p in b._positions.items()},
-            "orders": [dict(o) for o in b._orders], "curve": [list(p) for p in b._curve]}
-
-
-def _load_broker(b, saved):
-    new = {f"_{k}": Decimal(saved[k])
-           for k in ("start", "cash", "realized", "fees", "peak", "day_start")}
-    new |= {f"_{k}": saved[k] for k in ("day", "halted", "halt_reason", "next_id")}
-    new["_positions"] = {s: _Position(*map(Decimal, p)) for s, p in saved["positions"].items()}
-    new["_orders"] = deque(saved["orders"], maxlen=MAX_ORDERS)
-    new["_curve"] = saved["curve"]
-    with b._lock:
-        vars(b).update(new)
+_dump_broker, _load_broker = PaperBroker.dump, PaperBroker.load
 
 
 def _patiently(action):

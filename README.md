@@ -33,7 +33,12 @@ untuned defaults, and one week proves little either way.
     python replay.py 7              # replay the last 7 days, with and without costs
     python -m unittest              # tests
 
-Developed on Python 3.14. The account lives in memory, so restarting resets it to $100,000.
+Developed on Python 3.14.
+
+The simulated account is saved in `data/desk_8787.json` after every trade and button press, and
+every 30 seconds, so a restart carries on where it stopped. It also stays paused if it was
+paused. While the desk is closed nothing trades and the loss limits do not run. To start over,
+press Reset. If the file is ever damaged, it is kept and a new, paused account opens.
 
 ## Alpaca paper bot
 

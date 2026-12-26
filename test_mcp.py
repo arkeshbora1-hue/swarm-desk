@@ -8,6 +8,7 @@ import os
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import unittest
@@ -433,7 +434,10 @@ class EndToEndTest(unittest.TestCase):
     def test_real_desk(self):
         with socket.socket() as s:
             self.assertNotEqual(s.connect_ex(("127.0.0.1", self.PORT)), 0, "port 8795 is already in use")
-        desk = subprocess.Popen([sys.executable, "server.py", "--port", str(self.PORT)], cwd=ROOT)
+        saves = tempfile.TemporaryDirectory()
+        self.addCleanup(saves.cleanup)      # runs after the desk below has been stopped
+        desk = subprocess.Popen([sys.executable, "server.py", "--port", str(self.PORT),
+                                 "--data", saves.name], cwd=ROOT)
         try:
             client = Client(self.PORT)
             self.addCleanup(client.close)

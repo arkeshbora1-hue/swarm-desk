@@ -346,6 +346,42 @@ class PaperBroker:
         return [self._execute(s, "SELL", None, reason, quotes.get(s), sell_all=True)
                 for s in list(self._positions)]
 
+    # ---- saving --------------------------------------------------------
+
+    @_locked
+    def dump(self):
+        """The whole account, exactly, as plain JSON values."""
+        return {
+            "start": str(self._start), "cash": str(self._cash), "realized": str(self._realized),
+            "fees": str(self._fees), "peak": str(self._peak), "day_start": str(self._day_start),
+            "day": self._day, "halted": self._halted, "halt_reason": self._halt_reason,
+            "next_id": self._next_id,
+            "positions": {s: [str(p.qty), str(p.cost), str(p.mark)]
+                          for s, p in self._positions.items()},
+            "orders": [dict(o) for o in self._orders], "curve": [list(p) for p in self._curve]}
+
+    @_locked
+    def load(self, saved):
+        """Replace the account with one from dump(). Raises and changes nothing if it is unsound."""
+        def money(x):
+            x = Decimal(x)
+            if not x.is_finite():
+                raise ValueError("an amount is not finite")
+            return x
+
+        new = {f"_{k}": money(saved[k])
+               for k in ("start", "cash", "realized", "fees", "peak", "day_start")}
+        new |= {f"_{k}": saved[k] for k in ("day", "halted", "halt_reason", "next_id")}
+        new["_positions"] = {s: _Position(*map(money, p)) for s, p in saved["positions"].items()}
+        new["_orders"] = deque((dict(o) for o in saved["orders"]), maxlen=MAX_ORDERS)
+        new["_curve"] = [[float(t), float(v)] for t, v in saved["curve"]]
+        if (new["_start"] <= 0 or new["_cash"] < 0 or not new["_curve"]
+                or type(new["_day"]) is not int or type(new["_next_id"]) is not int
+                or type(new["_halted"]) is not bool
+                or any(p.qty <= 0 or p.mark <= 0 for p in new["_positions"].values())):
+            raise ValueError("the account does not add up")
+        vars(self).update(new)
+
     # ---- reporting -----------------------------------------------------
 
     @_locked

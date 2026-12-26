@@ -1,13 +1,15 @@
 import json
+import tempfile
 import threading
 import unittest
 import urllib.error
 import urllib.request
 from http.server import ThreadingHTTPServer
+from pathlib import Path
 
 from broker import PaperBroker
 from market import Candle, Quote
-from server import SYMBOLS, BadRequest, Desk, make_handler
+from server import SYMBOLS, BadRequest, Desk, Server, Store, make_handler
 from swarm import Decision, Swarm
 
 
@@ -126,6 +128,107 @@ class DeskTest(unittest.TestCase):
         self.desk.tick()
         with urllib.request.urlopen(base + "/api/state") as r:
             self.assertEqual(json.load(r)["mode"], "PAPER")
+
+
+class SavedAccount(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.path = Path(temp.name) / "data" / "desk.json"
+        self.now = 1_800_000_030.0
+        self.feed = FakeFeed(lambda: self.now)
+
+    def open(self, running=False, cash=100_000):
+        clock = lambda: self.now
+        return Desk(self.feed, PaperBroker(cash=cash, clock=clock), ScriptedSwarm(SYMBOLS),
+                    running=running, clock=clock, store=Store(self.path))
+
+    def traded(self):
+        desk = self.open(running=True)
+        desk.tick()
+        desk.save(force=False)          # what run() does after each tick
+        self.assertEqual(len(desk.broker.snapshot()["positions"]), 4)
+        return desk
+
+    def test_a_killed_desk_carries_on(self):
+        one = self.traded()
+        one.control({"action": "agent", "name": "Trend", "enabled": False})
+        self.now += 600
+        two = self.open(cash=5)
+        self.assertEqual(two.broker.dump(), one.broker.dump())
+        self.assertEqual(two.broker.snapshot(), one.broker.snapshot())
+        self.assertTrue(two.running)
+        self.assertFalse(two.swarm.enabled["Trend"])
+        self.assertIn("after 10 min away", two.log[0]["text"])
+        self.assertEqual(list(two.log)[1:], list(one.log))
+        two.control({"action": "order", "symbol": "BTCUSDT", "side": "SELL", "usd": 100})
+        ids = [o["id"] for o in two.broker.snapshot()["orders"]]
+        self.assertEqual(ids, sorted(set(ids), reverse=True))
+
+    def test_pause_and_reset_are_remembered(self):
+        self.traded().control({"action": "pause"})
+        self.assertFalse(self.open(running=True).running)
+        self.open().control({"action": "reset"})
+        after = self.open(running=True)
+        self.assertFalse(after.running)
+        self.assertEqual(after.broker.snapshot()["equity"], 100_000)
+        self.assertEqual(after.broker.snapshot()["orders"], [])
+
+    def test_a_fall_while_closed_still_halts(self):
+        self.traded()
+        self.now += 60
+        self.feed.price = 80.0
+        desk = self.open()
+        desk.tick()
+        self.assertTrue(desk.broker.snapshot()["halted"])
+        self.assertFalse(desk.running)
+        self.assertTrue(self.open().broker.snapshot()["halted"] is False)   # not saved until run()
+        desk.save(force=False)
+        self.assertTrue(self.open().broker.snapshot()["halted"])
+
+    def test_quiet_ticks_are_saved_every_30_seconds(self):
+        desk = self.traded()
+        before = self.path.read_bytes()
+        self.now += 29
+        desk.broker.mark(self.feed.quotes())
+        desk.save(force=False)
+        self.assertEqual(self.path.read_bytes(), before)
+        self.now += 1
+        desk.save(force=False)
+        self.assertNotEqual(self.path.read_bytes(), before)
+
+    def test_a_damaged_file_is_kept_and_the_new_account_is_paused(self):
+        self.traded()
+        good = self.path.read_bytes()
+        state = json.loads(good)["state"]
+        state["account"]["cash"] = "NaN"
+        wrong = json.dumps({"format": 1, "sha256": Store._digest(state), "state": state}).encode()
+        for n, bad in enumerate((b"", good[:500], good.replace(b'"running": true', b'"running": false'),
+                                 wrong, b"[]")):
+            with self.subTest(n):
+                self.now += 5
+                self.path.write_bytes(bad)
+                desk = self.open(running=True)
+                self.assertFalse(desk.running)
+                self.assertEqual(desk.log[0]["level"], "warn")
+                self.assertEqual(desk.broker.snapshot()["equity"], 100_000)
+                kept = self.path.with_name(f"desk.damaged-{int(self.now)}.json")
+                self.assertEqual(kept.read_bytes(), bad)
+
+    def test_a_failed_save_warns_once_and_recovers(self):
+        desk = self.traded()
+        write, desk.store.write = desk.store.write, lambda state: (_ for _ in ()).throw(OSError("full"))
+        desk.save(), desk.save()
+        self.assertEqual(sum("could not be saved" in x["text"] for x in desk.log), 1)
+        desk.store.write = write
+        desk.save()
+        self.assertIn("saved again", desk.log[0]["text"])
+
+    def test_two_desks_cannot_share_a_port(self):
+        one = Server(("127.0.0.1", 0), None)
+        self.addCleanup(one.server_close)
+        with self.assertRaises(OSError):
+            Server(one.server_address, None).server_close()
 
 
 if __name__ == "__main__":
