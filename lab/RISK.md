@@ -66,7 +66,9 @@ decision; daily bars for 2020-2024 have no gaps or bad bars once each coin is li
 All 11 models were rejected, and all 11 failed rule 6. The closest were `donchian_ensemble`
 (0.897), `xsmom_3w` (0.891) and `cfm_trend_5m` (0.862). Rule 6 uses development data only, so
 with these models, trial count and settings the final run cannot approve anything, whatever the
-holdout shows. All 11 also failed rule 3 in the rehearsal window. Rule 5 passed for all.
+holdout shows. Rule 5 passed for all.
+Repeated on 2026-12-26 with findings 1 and 2 fixed: again all 11 were rejected and all failed
+rule 6. Ten failed rule 3 in the rehearsal window; `vol_managed` passed it but failed rule 2.
 
 The run took about five minutes. With the halts applied and nobody resuming, `tsmom_12m` went
 from +107.5% to between -10.2% and -11.3%.
